@@ -14,55 +14,45 @@ Windows may say "Windows protected your PC" the first time, as it does for apps 
 
 ## What it does
 
+Click a feature to see its picture.
+
 ### Builds
 | Feature | What you get |
 |---|---|
-| **Build library** | Over 350 builds across ten classes, with their passive tree, skills, supports and gear, how they play and why they work. Many start in the first acts and go on to endgame, the others begin later |
-| **Search** | Find a build by class, skill or unique item |
-| **Build Stats** | Damage, life, resistances and more for every build, and for every change you make |
-| **Build check** | Goes over the passives, skills, gear and defences, and names what to fix |
-| **Compare an item** | Paste an item from the game and see what it would change |
-| **Import and export** | Bring in a build by link or code, and share yours the same way |
-
-![Build check beside the numbers of the same build](build-check.png)
+| [**Build library**](#build-library) | Over 350 builds across ten classes, with their passive tree, skills, supports and gear, how they play and why they work. Many start in the first acts and go on to endgame, the others begin later |
+| [**Search**](#search) | Find a build by class, skill or unique item |
+| [**Build Stats**](#build-stats) | Damage, life, resistances and more for every build, and for every change you make |
+| [**Build check**](#build-check) | Goes over the passives, skills, gear and defences, and names what to fix |
+| [**Compare an item**](#compare-an-item) | Paste an item from the game and see what it would change |
+| [**Import and export**](#import-and-export) | Bring in a build by link or code, and share yours the same way |
 
 ### Passive tree
 | Feature | What you get |
 |---|---|
-| **The whole tree** | Every class and ascendancy, weapon sets and jewel sockets, with search, undo and saves |
-| **Make me a tree** | Plans a tree for the skills and defences you pick |
-| **Totals and keywords** | Everything your passives add up to, and the game's own words explained |
+| [**The whole tree**](#the-whole-tree) | Every class and ascendancy, weapon sets and jewel sockets, with search, undo and saves |
+| [**Make me a tree**](#make-me-a-tree) | Plans a tree for the skills and defences you pick |
+| [**Totals and keywords**](#totals-and-keywords) | Everything your passives add up to. Pick a keyword, like Life or Slam, and every passive about it lights up |
 
 ### Your own character
 | Feature | What you get |
 |---|---|
-| **Character sync** | Sync your character and see its passive tree, skills and gear in the app |
-| **Check against the builds** | The build closest to yours, how much of it you have, and what to take next |
+| [**Character sync**](#character-sync) | Sync your character and see its passive tree, skills and gear in the app |
+| [**Check against the builds**](#check-against-the-builds) | The build closest to yours, how much of it you have, and what to take next |
 
 ### Items, crafting and prices
 | Feature | What you get |
 |---|---|
-| **Items** | Over 3,300 items, gems, runes and currencies: what they do, where to find them and which builds use them |
-| **Crafting** | Pick a base and the lines you want: the cheapest way it finds to craft it, with the odds and the cost |
-| **Price check** | Copy an item in the game and see what similar ones are listed for |
-
-![Crafting: the lines you want, and the cheapest way to get them](crafting.png)
-
-![An item with its price and where to find it](item.png)
+| [**Items**](#items) | Over 3,300 items, gems, runes and currencies: what they do, where to find them and which builds use them |
+| [**Crafting**](#crafting) | Pick a base and the lines you want: the cheapest way it finds to craft it, with the odds and the cost |
+| [**Price check**](#price-check) | Copy an item in the game and see what similar ones are listed for |
 
 ### Playing
 | Feature | What you get |
 |---|---|
-| **In-game overlay** | Your build's current step over the game, and what your character is still missing |
-| **Loot filter** | Seven levels of strictness, your own colours and sounds, or one made for your build. Saves straight into the game |
-| **Endgame Maps** | Abyss, Breach, Ritual, Expedition, Delirium, Atziri's Temple, the Citadels, tablets, Atlas points, the big bosses and where their keys come from |
-| **Current Season** | The league's faction war, live, with a map of every castle |
-
-![The overlay: how much of the build your character has, and what is next](overlay.png)
-
-![Loot filter: choose what shows on the ground](loot-filter.png)
-
-![Endgame Maps: how Abyss works](endgame-maps.png)
+| [**In-game overlay**](#in-game-overlay) | Your build's current step over the game, and what your character is still missing |
+| [**Loot filter**](#loot-filter) | Seven levels of strictness, your own colours and sounds, or one made for your build. Saves straight into the game |
+| [**Endgame Maps**](#endgame-maps) | Abyss, Breach, Ritual, Expedition, Delirium, Atziri's Temple, the Citadels, tablets, Atlas points, the big bosses and where their keys come from |
+| [**Current Season**](#current-season) | The league's faction war, live, with a map of every castle |
 
 ## Overlay keys
 
@@ -81,5 +71,97 @@ Keep the app open while you play, and set the game to **Windowed Fullscreen**, o
 - Damage figures are estimates against a pinnacle boss unless you pick another enemy. They are best for comparing choices.
 - Character sync, price checks, the season page and links need the internet. The rest works without it.
 - Prices are what others ask or paid lately, so take them as a guide.
+
+## See each feature
+
+### Build library
+Choosing a Titan build and reading how it works.
+
+![Choosing a Titan build and reading how it works](build-library.png)
+
+### Search
+Every build that uses Headhunter.
+
+![Every build that uses Headhunter](search.png)
+
+### Build Stats
+The numbers of a build.
+
+![The numbers of a build](build-stats.png)
+
+### Build check
+Build check beside the numbers of the same build.
+
+![Build check beside the numbers of the same build](build-check.png)
+
+### Compare an item
+A pasted belt against the one worn now.
+
+![A pasted belt against the one worn now](compare-item.png)
+
+### Import and export
+A code of the build to share.
+
+![A code of the build to share](import-export.png)
+
+### The whole tree
+The passive tree with a Titan build on it.
+
+![The passive tree with a Titan build on it](passive-tree.png)
+
+### Make me a tree
+A planned tree and why each passive is in it.
+
+![A planned tree and why each passive is in it](make-me-a-tree.png)
+
+### Totals and keywords
+What the passives add up to, and the keywords to light up.
+
+![What the passives add up to, and the keywords to light up](totals-keywords.png)
+
+### Character sync
+A character just synced, with its passives on the tree.
+
+![A character just synced, with its passives on the tree](character-sync.png)
+
+### Check against the builds
+How close a character is to the nearest build, and what to take next.
+
+![How close a character is to the nearest build, and what to take next](check-against-builds.png)
+
+### Items
+An item with its price and where to find it.
+
+![An item with its price and where to find it](item.png)
+
+### Crafting
+The lines you want, and the cheapest way to get them.
+
+![The lines you want, and the cheapest way to get them](crafting.png)
+
+### Price check
+What similar rings are listed for.
+
+![What similar rings are listed for](price-check.png)
+
+### In-game overlay
+How much of the build your character has, and what is next.
+
+![How much of the build your character has, and what is next](overlay.png)
+
+### Loot filter
+Choose what shows on the ground.
+
+![Choose what shows on the ground](loot-filter.png)
+
+### Endgame Maps
+How Abyss works.
+
+![How Abyss works](endgame-maps.png)
+
+### Current Season
+The faction war and its castles.
+
+![The faction war and its castles](current-season.png)
 
 This is a fan-made app. It is not made or endorsed by Grinding Gear Games.
