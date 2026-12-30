@@ -81,6 +81,5 @@ Keep the app open while you play, and set the game to **Windowed Fullscreen**, o
 - Damage figures are estimates against a pinnacle boss unless you pick another enemy. They are best for comparing choices.
 - Character sync, price checks, the season page and links need the internet. The rest works without it.
 - Prices are what others ask or paid lately, so take them as a guide.
-- Found a bug? Open an **Issue** and say what you clicked and what you saw.
 
 This is a fan-made app. It is not made or endorsed by Grinding Gear Games.
