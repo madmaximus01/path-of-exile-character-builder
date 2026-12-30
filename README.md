@@ -2,9 +2,11 @@
 
 A free desktop app for **Path of Exile 2** (patch 1.0) on Windows 64-bit. Builds, passive tree, your own character, gear, crafting, endgame maps, loot filter, prices and an in-game overlay, all in one place.
 
+![The passive tree with a Titan build on it](passive-tree.png)
+
 ## Download
 
-1. Open **Releases** on the right and download the zip.
+1. Open the [latest release](https://github.com/madmaximus01/path-of-exile-character-builder/releases/latest) and, under **Assets**, download **Path-of-Exile-Character-Builder-Windows.zip** (212 MB). The two "Source code" files there are not the app.
 2. Unzip the whole folder anywhere you like.
 3. Double-click **Path of Exile Character Builder.exe**. Nothing to install.
 
@@ -21,6 +23,8 @@ Windows may say "Windows protected your PC" the first time, as it does for apps 
 | **Build check** | Goes over the passives, skills, gear and defences, and names what to fix |
 | **Compare an item** | Paste an item from the game and see what it would change |
 | **Import and export** | Bring in a build by link or code, and share yours the same way |
+
+![Build check beside the numbers of the same build](build-check.png)
 
 ### Passive tree
 | Feature | What you get |
@@ -42,6 +46,10 @@ Windows may say "Windows protected your PC" the first time, as it does for apps 
 | **Crafting** | Pick a base and the lines you want: the cheapest way it finds to craft it, with the odds and the cost |
 | **Price check** | Copy an item in the game and see what similar ones are listed for |
 
+![Crafting: the lines you want, and the cheapest way to get them](crafting.png)
+
+![An item with its price and where to find it](item.png)
+
 ### Playing
 | Feature | What you get |
 |---|---|
@@ -49,6 +57,12 @@ Windows may say "Windows protected your PC" the first time, as it does for apps 
 | **Loot filter** | Seven levels of strictness, your own colours and sounds, or one made for your build. Saves straight into the game |
 | **Endgame Maps** | Abyss, Breach, Ritual, Expedition, Delirium, Atziri's Temple, the Citadels, tablets, Atlas points, the big bosses and where their keys come from |
 | **Current Season** | The league's faction war, live, with a map of every castle |
+
+![The overlay: how much of the build your character has, and what is next](overlay.png)
+
+![Loot filter: choose what shows on the ground](loot-filter.png)
+
+![Endgame Maps: how Abyss works](endgame-maps.png)
 
 ## Overlay keys
 
@@ -58,6 +72,7 @@ Windows may say "Windows protected your PC" the first time, as it does for apps 
 | **Ctrl+Shift+F10** | Lock it, or unlock it to move it |
 | **Ctrl+Shift+F7** | Make it small, and big again |
 | **Ctrl+C**, then **Ctrl+Shift+F11** | Price the item under your mouse |
+| **Ctrl+Shift+Up** or **Ctrl+Shift+Down** | Scroll it |
 
 Set the game to **Windowed Fullscreen**, or the overlay cannot show.
 
