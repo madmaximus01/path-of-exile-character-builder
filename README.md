@@ -74,7 +74,7 @@ Windows may say "Windows protected your PC" the first time, as it does for apps 
 | **Ctrl+C**, then **Ctrl+Shift+F11** | Price the item under your mouse |
 | **Ctrl+Shift+Up** or **Ctrl+Shift+Down** | Scroll it |
 
-Set the game to **Windowed Fullscreen**, or the overlay cannot show.
+Keep the app open while you play, and set the game to **Windowed Fullscreen**, or the overlay cannot show.
 
 ## Good to know
 
