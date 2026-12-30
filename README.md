@@ -20,9 +20,11 @@ Click a feature to see its picture.
 | Feature | What you get |
 |---|---|
 | [**Build library**](#build-library) | Over 350 builds across ten classes, with their passive tree, skills, supports and gear, how they play and why they work. Many start in the first acts and go on to endgame, the others begin later |
+| [**Build details**](#build-details) | The whole build written out: how it works and plays, every skill with its supports, every gear slot with its runes, and the order to take the ascendancy in |
+| [**Skills**](#skills) | The build's skills and supports as in the game. Swap any gem and the numbers follow |
 | [**Search**](#search) | Find a build by class, skill or unique item |
 | [**Build Stats**](#build-stats) | Damage, life, resistances and more for every build, and for every change you make |
-| [**Build check**](#build-check) | Goes over the passives, skills, gear and defences, and names what to fix |
+| [**Build check**](#build-check) | Goes over your passives, skills, supports, gear and resistances, and names what to fix. Shows how fast you kill map monsters and bosses, and how many of their hits you survive |
 | [**Compare an item**](#compare-an-item) | Paste an item from the game and see what it would change |
 | [**Import and export**](#import-and-export) | Bring in a build by link or code, and share yours the same way |
 
@@ -79,6 +81,21 @@ Choosing a Titan build and reading how it works.
 
 ![Choosing a Titan build and reading how it works](build-library.png)
 
+### Build details
+Every build is written out in full, stage by stage:
+
+- **How it works, why it works and how it plays**
+- **Skills**: every skill gem with its support gems
+- **Gear**: what goes in every slot, with its runes, flasks and charms. Hover an item to see it, or open its page
+- **Ascendancy order**: which one to take first
+
+![The skills with their supports, and the gear with its runes](build-details.png)
+
+### Skills
+The skills and supports of the build on your tree. Open Skills or Gemcutting to change them.
+
+![Every skill of the build with its support gems](skills.png)
+
 ### Search
 Every build that uses Headhunter.
 
@@ -90,7 +107,14 @@ The numbers of a build.
 ![The numbers of a build](build-stats.png)
 
 ### Build check
-Build check beside the numbers of the same build.
+Goes over the whole build and says what is good and what to fix:
+
+- **Passives** that do nothing for your skills, and ones builds like yours take
+- **Skills**: supports that do not fit, or that cost you damage
+- **Gear and defences**: resistances below 75%, and what is missing
+- **Monsters and bosses**: how fast they die, and how many of their hits you survive
+
+The picture has Build check in the middle and the build's numbers on the right.
 
 ![Build check beside the numbers of the same build](build-check.png)
 
