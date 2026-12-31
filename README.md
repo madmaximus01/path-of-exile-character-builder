@@ -19,7 +19,7 @@ Click a feature to see its picture.
 ### Builds
 | Feature | What you get |
 |---|---|
-| [**Build library**](#build-library) | Over 350 builds across ten classes, with their passive tree, skills, supports and gear, how they play and why they work. Many start in the first acts and go on to endgame, the others begin later |
+| [**Build library**](#build-library) | Over 400 builds across ten classes, with their passive tree, skills, supports and gear, how they play and why they work. Many start in the first acts and go on to endgame, the others begin later |
 | [**Build details**](#build-details) | The whole build written out: how it works and plays, every skill with its supports, every gear slot with its runes, and the order to take the ascendancy in |
 | [**Skills**](#skills) | The build's skills and supports as in the game. Swap any gem and the numbers follow |
 | [**Search**](#search) | Find a build by class, skill or unique item |
