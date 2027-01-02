@@ -1,6 +1,6 @@
 # Path of Exile Character Builder
 
-A free desktop app for **Path of Exile 2** (patch 1.0.1, up to Hotfix 9) on Windows 64-bit. Builds, passive tree, your own character, gear, crafting, endgame maps, loot filter and an in-game price check, all in one place.
+A free desktop app for **Path of Exile 2** (patch 1.0.1, up to Hotfix 9) on Windows 64-bit. Builds, passive tree, your own character, gear, crafting, endgame maps, loot filter and an in-game price check overlay, all in one place.
 
 ![The passive tree with a Titan build on it](passive-tree.png)
 
@@ -46,7 +46,7 @@ Click a feature to see its picture.
 |---|---|
 | [**Items**](#items) | Over 3,300 items, gems, runes and currencies: what they do, where to find them and which builds use them. One button refreshes the currency and unique prices, and any item can be priced live |
 | [**Crafting**](#crafting) | Pick a base and the lines you want: the cheapest way it finds to craft it, with the odds and the cost |
-| [**In-game price check**](#in-game-price-check) | Copy an item in the game, press one key, and see over the game what similar ones are listed for. Untick lines or change their numbers and search again |
+| [**In-game price check overlay**](#in-game-price-check-overlay) | A small window that shows on top of the game. Hover over an item, press **Ctrl+C**, then **Ctrl+Shift+F11**, and it shows what similar ones are listed for. Untick lines or change their numbers and search again |
 
 ### Playing
 | Feature | What you get |
@@ -55,17 +55,19 @@ Click a feature to see its picture.
 | [**Endgame Maps**](#endgame-maps) | Abyss, Breach, Ritual, Expedition, Delirium, Atziri's Temple, the Citadels, tablets, Atlas points, the big bosses and where their keys come from |
 | [**Current Season**](#current-season) | The league's faction war, live, with a map of every castle |
 
-## Price check keys
+## Price check overlay: how to open it
+
+1. Keep the app open while you play, and set the game to **Windowed Fullscreen**, or the overlay cannot show.
+2. In the game, hover over an item and press **Ctrl+C**.
+3. Press **Ctrl+Shift+F11**. The overlay opens on top of the game with the price.
 
 | Keys | What they do |
 |---|---|
-| **Ctrl+C**, then **Ctrl+Shift+F11** | Price the item under your mouse. The same key again closes it |
-| **Ctrl+Shift+F9** | Show or hide the price window |
+| **Ctrl+C**, then **Ctrl+Shift+F11** | Price the item under your mouse. **Ctrl+Shift+F11** again closes it |
+| **Ctrl+Shift+F9** | Show or hide the overlay |
 | **Ctrl+Shift+F10** | Lock it, or unlock it to move it |
 | **Ctrl+Shift+F7** | Make it small, and big again |
 | **Ctrl+Shift+Up** or **Ctrl+Shift+Down** | Scroll it |
-
-Keep the app open while you play, and set the game to **Windowed Fullscreen**, or the price window cannot show.
 
 ## Good to know
 
@@ -200,8 +202,10 @@ The lines you want, and the cheapest way to get them.
 
 ![The lines you want, and the cheapest way to get them](crafting.png)
 
-### In-game price check
-A price at once, and every line of the item to tick, untick or change.
+### In-game price check overlay
+It shows on top of the game: a price at once, and every line of the item to tick, untick or change.
+
+**How to open it:** hover over an item in the game, press **Ctrl+C**, then **Ctrl+Shift+F11**. The app has to be open and the game in **Windowed Fullscreen**. [All its keys](#price-check-overlay-how-to-open-it)
 
 ![What similar rings are listed for](price-check.png)
 
