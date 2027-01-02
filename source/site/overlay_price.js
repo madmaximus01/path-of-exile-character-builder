@@ -124,12 +124,12 @@
     const first = await ask('price-item', JSON.stringify({ league, query: p.searches[0] }), head, mine); if (!first) return;
     const put = (top, list, end) => { if (!K) { show(`${head}${top}${list}${end}`); return; } K.own = () => K.draw(top, list, end); K.own(); };
     const bad = (r) => put(`<div class="prSay look">No price</div><div class="warn">${esc(r.error || 'The trade site did not answer.')}</div>`, '', '');
-    if (!first.ok) { bad(first); return; }
+    if (!first.ok || !first.listings) { bad(first); return; }      // (an answer without its list says nothing, 2 Jan 2027)
     let second = null, then = P.next(p, first), failed = '';
     while (then) {
       const r = await ask('price-item', JSON.stringify({ league, query: then.query }), head, mine); if (!r) return;
       // (not looked for is not the same as nothing for sale)
-      if (!r.ok) { if (!first.listings.length) { bad(r); return; } failed = r.error || 'The trade site did not answer.'; second = null; break; }
+      if (!r.ok || !r.listings) { if (!first.listings.length) { bad(r); return; } failed = r.error || 'The trade site did not answer.'; second = null; break; }
       const more = then.best ? P.next(p, first, r) : null; second = r; if (!more) break; then = more;
     }
     const v = p.unique ? P.rolls(first, second, then && then.best) : P.verdict(first, second);
