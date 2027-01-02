@@ -1,0 +1,171 @@
+/* The Skills panel and the Gemcutting window. Both are laid out in the game's 4K art pixels and
+   shrunk to fit the screen with zoom (--skz, --gcz are set by skills.js). */
+.gi { display: inline-block; background-image: url(art/gems.webp); background-repeat: no-repeat; flex: none; }
+.gi.none { background: #1a1814; outline: 1px dashed #5b4a2c; }
+.gi.round { border-radius: 50%; }
+
+/* ---- the short list under the Build Planner buttons ---- */
+#skillList { width: 300px; overflow: auto; padding: 8px 9px 9px; background: var(--panel); border: 1px solid var(--edge); border-radius: 4px; }
+/* (Details opens beside the left column now, so the Skills box stays shown under it) */
+#skillList .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font: 15px FontinSC, serif; color: var(--gold); letter-spacing: 1px; }
+#skillList .head button { background: linear-gradient(#2b2416, #15120c); border: 1px solid var(--edge); border-radius: 3px; padding: 2px 9px; font: 13px FontinSC, serif; color: var(--gold); cursor: pointer; }
+#skillList .head button:hover { filter: brightness(1.3); }
+#skillList .sk { display: flex; gap: 8px; align-items: center; padding: 4px 3px; border-top: 1px solid #2a2418; cursor: pointer; }
+#skillList .sk:hover { background: #1d1910; }
+#skillList .sk .gi { border: 1px solid #5b4a2c; }
+#skillList .sk .nm { font: 14.5px FontinSC, serif; color: #e9dfc6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#skillList .sk .nm small { color: var(--dim); font: 12.5px Fontin, serif; }
+#skillList .sk .sups { display: flex; gap: 3px; margin-top: 3px; min-height: 20px; }
+#skillList .sk .sups .gi { border: 0; }
+#skillList .empty { color: var(--dim); font-size: 13.5px; }
+#skillList .spirit { margin-top: 6px; font-size: 13px; color: #a9a391; }
+
+/* ---- Skills panel ---- */
+#skWin, #gcWin { position: fixed; z-index: 20; display: none; user-select: none; filter: drop-shadow(0 10px 30px #000c); }
+#skWin.show, #gcWin.show { display: block; }
+#skWin { left: 306px; top: 10px; }
+#skWin .z { position: relative; zoom: var(--skz, .5); width: 1310px; height: 1582px; background: url(art/gemui/skillpanelframe.webp) no-repeat; }
+#skWin .fill { position: absolute; left: 52px; top: 160px; width: 1206px; height: 1390px; background: #0d0d0e; border-radius: 40px; z-index: -1; }
+#skWin .title { position: absolute; left: 250px; top: 54px; width: 810px; height: 96px; text-align: center; font: 54px/96px FontinSC, serif; letter-spacing: 3px; color: var(--gold); text-shadow: 0 2px 4px #000; cursor: move; }
+.winClose { position: absolute; width: 70px; height: 70px; border-radius: 50%; border: 3px solid #6b5a36; background: radial-gradient(#b23a2a, #5d140d); color: #f6d9c9; font: 40px/60px Fontin, serif; text-align: center; cursor: pointer; padding: 0; }
+.winClose:hover { filter: brightness(1.3); }
+#skWin .winClose { right: 78px; top: 66px; }
+#skWin .list { position: absolute; left: 62px; top: 178px; width: 1190px; height: 1240px; overflow-y: auto; padding: 12px 26px 0; scrollbar-width: thin; scrollbar-color: #5b4a2c #0000; }
+#skWin .foot { position: absolute; left: 96px; top: 1430px; width: 1118px; height: 96px; display: flex; justify-content: space-between; align-items: center; font: 32px Fontin, serif; color: #a9a391; }
+#skWin .foot button, #gcWin .act { background: linear-gradient(#2b2416, #15120c); border: 2px solid var(--edge); border-radius: 6px; padding: 8px 26px; font: 32px FontinSC, serif; letter-spacing: 2px; color: var(--gold); cursor: pointer; }
+#skWin .foot button:hover, #gcWin .act:hover { filter: brightness(1.3); }
+#skWin .foot .spirit b { color: #d7c9ff; font-weight: normal; }
+
+.skRow { position: relative; width: 1134px; height: 108px; margin-bottom: 12px; background: url(art/gemui/skillpanelcollapsegem.webp) no-repeat; }
+.skRow.open { height: 257px; background-image: url(art/gemui/skillpanelexpandgem.webp); }
+.skRow.spiritGem { background-image: url(art/gemui/skillpanelcollapsegranted.webp); }
+.skRow.spiritGem.open { background-image: url(art/gemui/skillpanelexpanditem.webp); }
+.skRow .bar { position: absolute; left: 0; top: 0; width: 100%; height: 108px; cursor: pointer; }
+.skRow .bar:hover { background: #ffffff0a; }
+.skRow .sq { position: absolute; left: 103px; top: 11px; }
+.skRow .sq .gi { display: block; }
+.skRow .nm { position: absolute; left: 212px; top: 0; width: 556px; height: 108px; display: none; flex-direction: column; justify-content: center; font: 40px/1.1 FontinSC, serif; color: #e9dfc6; text-shadow: 0 2px 3px #000; white-space: nowrap; overflow: hidden; }
+.skRow .nm small { font: 25px Fontin, serif; color: #948d7a; }
+.skRow.open .nm { display: flex; }
+.skRow .lv { position: absolute; left: 779px; top: 22px; width: 247px; height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font: 30px Fontin, serif; color: #d9d2bd; }
+.skRow .lv b { width: 36px; text-align: center; font-weight: normal; color: #8a8473; cursor: pointer; }
+.skRow .lv b:hover { color: #fff; }
+.skRow .x { position: absolute; left: 1046px; top: 30px; width: 48px; height: 48px; border-radius: 50%; font: 30px/44px Fontin, serif; text-align: center; color: #7d766a; cursor: pointer; }
+.skRow .x:hover { color: #ff9c8a; background: #0006; }
+.sock { position: absolute; background-size: 100% 100%; background-repeat: no-repeat; cursor: pointer; display: grid; place-items: center; }
+.sock .gi { grid-area: 1 / 1; }
+.sock .ring { grid-area: 1 / 1; width: 100%; height: 100%; background-size: 100% 100%; pointer-events: none; }
+.sock:hover { filter: brightness(1.35); }
+.sock.locked { opacity: .0; } .sock.locked:hover { opacity: .75; }
+.sock.bad .ring { filter: drop-shadow(0 0 6px #ff3c2a) drop-shadow(0 0 3px #ff3c2a); }
+.sock.target { filter: drop-shadow(0 0 10px #ffe9a8) brightness(1.3); }
+.sock.big { background-image: url(art/gemui/skillpanelsocketactiveexpandwhite.webp); }
+.sock.big.full { background-image: url(art/gemui/skillpanelsocketactiveexpandgold.webp); }
+.sock.sup { background-image: url(art/gemui/skillpanelsocketsupportwhite.webp); }
+.sock.sup.full { background-image: none; }
+.sock.sup.full .ring { background-image: url(art/gemui/skillpanelsocketsupportwhitetop.webp); }
+.sock.sup.full.str .ring { background-image: url(art/gemui/skillpanelsocketsupportredtop.webp); }
+.sock.sup.full.dex .ring { background-image: url(art/gemui/skillpanelsocketsupportgreentop.webp); }
+.sock.sup.full.int .ring { background-image: url(art/gemui/skillpanelsocketsupportbluetop.webp); }
+.skAdd { width: 1134px; height: 108px; margin-bottom: 12px; background: url(art/gemui/skillpanelexpanddefault.webp) no-repeat; display: grid; place-items: center; font: 36px FontinSC, serif; letter-spacing: 2px; color: #a59d86; cursor: pointer; }
+.skAdd:hover { color: #fff; filter: brightness(1.25); }
+
+/* ---- Gemcutting ---- */
+#gcWin { right: 20px; top: 6px; z-index: 21; }
+#gcWin .z { position: relative; zoom: var(--gcz, .5); width: 2062px; height: 1971px; }
+#gcWin .tabs { position: absolute; left: 0; top: 196px; width: 456px; height: 1600px; padding: 32px 39px; background: url(art/gemui/gemcuttingbgtabs.webp) 0 0 / 100% 100% no-repeat; }
+#gcWin .tab { width: 378px; height: 90px; margin-bottom: 14px; display: flex; align-items: center; padding-left: 16px; gap: 22px; background: url(art/gemui/categorybuttonregular.webp) 0 0 / 100% 100% no-repeat; font: 40px FontinSC, serif; letter-spacing: 1px; color: #cbc4af; text-shadow: 0 2px 3px #000; cursor: pointer; white-space: nowrap; }
+#gcWin .tab i { width: 68px; height: 68px; background-size: 100% 100%; flex: none; }
+#gcWin .tab:hover { background-image: url(art/gemui/categorybuttonhover.webp); color: #fff; }
+#gcWin .tab.on { background-image: url(art/gemui/categorybuttonpressed.webp); color: #f3dfae; }
+#gcWin .tab.wide { height: 95px; margin-top: 22px; margin-bottom: 0; font-size: 34px; gap: 16px; background-image: url(art/gemui/gemcuttingtabplanner.webp); }
+#gcWin .tab.wide.on { filter: brightness(1.5); }
+#gcWin .tabs .div { height: 22px; margin: 10px 0 0; background: url(art/gemui/gemcuttingbgtabsdivider.webp) center 0 / 378px auto no-repeat; }
+#gcWin .main { position: absolute; left: 226px; top: 0; width: 1836px; height: 1971px; background: url(art/gemui/gemcuttingbgmain.webp) no-repeat; }
+#gcWin .gcTitle { position: absolute; left: 660px; top: 60px; width: 516px; height: 66px; text-align: center; font: 52px/66px FontinSC, serif; letter-spacing: 3px; color: #2c2008; text-shadow: 0 1px 0 #f7e9b6aa; cursor: move; }
+#gcWin .gcSub { position: absolute; left: 640px; top: 128px; width: 556px; height: 46px; display: flex; justify-content: center; gap: 26px; font: 27px/46px FontinSC, serif; letter-spacing: 1px; color: #7b7566; }
+#gcWin .gcSub span { cursor: pointer; } #gcWin .gcSub span:hover { color: #fff; } #gcWin .gcSub span.on { color: #e0d6bb; }
+#gcWin .winClose { left: 1554px; top: 94px; }
+#gcWin .body { position: absolute; left: 222px; top: 184px; width: 1400px; height: 1540px; overflow-y: auto; padding: 14px 0 0 8px; scrollbar-width: thin; scrollbar-color: #5b4a2c #0000; }
+#gcWin .tier { position: relative; width: 1377px; min-height: 226px; margin-bottom: 10px; padding: 6px 0 6px; display: flex; flex-wrap: wrap; justify-content: center; background: url(art/gemui/categorybg.webp) 0 0 / 100% 68px no-repeat, linear-gradient(#2a2925, #252420); }
+#gcWin .tier.empty { min-height: 90px; align-items: center; font: 30px Fontin, serif; color: #6f6958; }
+#gcWin .bm { position: absolute; left: -8px; top: 10px; width: 92px; height: 59px; background-size: 100% 100%; z-index: 2; }
+#gcWin .bm.txt { background-image: url(art/gemui/bookmarkempty.webp); font: 30px/56px FontinSC, serif; text-align: center; color: #2c2008; }
+#gcWin .gem { position: relative; width: 319px; height: 211px; text-align: center; cursor: pointer; }
+#gcWin .gem.ok { background: url(art/gemui/gembgframe.webp), url(art/gemui/gembgcolour.webp); }
+#gcWin .gem .pic { position: relative; display: inline-grid; place-items: center; width: 108px; height: 108px; margin-top: 14px; background: url(art/gemui/gembgsquare.webp) 0 0 / 100% 100%; }
+#gcWin .gem.sup .pic { background-image: url(art/gemui/gembground.webp); }
+#gcWin .gem.sup.str .pic { background-image: url(art/gemui/gembgroundred.webp); }
+#gcWin .gem.sup.dex .pic { background-image: url(art/gemui/gembgroundgreen.webp); }
+#gcWin .gem.sup.int .pic { background-image: url(art/gemui/gembgroundblue.webp); }
+#gcWin .gem .nm { margin-top: 4px; padding: 0 6px; font: 30px/1.05 FontinSC, serif; color: #ece3ca; text-shadow: 0 2px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gcWin .gem .lvl { font: 22px Fontin, serif; color: #a9a391; }
+#gcWin .gem.no .pic, #gcWin .gem.no .nm { filter: grayscale(1) brightness(.62); }
+#gcWin .gem.no .nm { color: #9a9483; }
+#gcWin .gem.unfit .nm { color: #b0705f; } #gcWin .gem.unfit .pic { filter: grayscale(.8) brightness(.55); }
+#gcWin .gem:hover { background-color: #ffffff12; }
+#gcWin .gem.sel { box-shadow: inset 0 0 0 3px #e7c98b, inset 0 0 40px #e7c98b40; }
+#gcWin .gem .mark { position: absolute; right: 16px; top: 12px; width: 47px; height: 47px; background-size: 100% 100%; }
+#gcWin .gem .mark.have { background-image: url(art/gemui/supportedgem.webp); }
+#gcWin .gem .mark.cant { background-image: url(art/gemui/notsupportedgem.webp); }
+#gcWin .gem .mark.rec { width: 46px; height: 46px; background-image: url(art/gemui/iconupgradeskill.webp); }
+#gcWin .search { position: absolute; left: 662px; top: 1840px; width: 520px; height: 62px; display: flex; align-items: center; gap: 12px; }
+#gcWin .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: #fff; font: italic 32px Fontin, serif; user-select: text; }
+#gcWin .search input::placeholder { color: #8a8473; }
+#gcWin .search b { font: 34px Fontin, serif; color: #8a8473; font-weight: normal; } #gcWin .search b[data-act] { cursor: pointer; }
+#gcWin .uncut { position: absolute; left: 222px; top: 1726px; width: 1400px; height: 88px; padding-left: 20px; display: flex; align-items: center; gap: 12px; font: 28px Fontin, serif; color: #b9b29c; white-space: nowrap;
+  background: linear-gradient(#1d1c19, #121210); border-top: 2px solid #4a3f28; }
+#gcWin .uncut b { width: 40px; height: 48px; font: 34px/44px Fontin, serif; text-align: center; color: #8a8473; cursor: pointer; font-weight: normal; }
+#gcWin .uncut b:hover { color: #fff; } #gcWin .uncut em { min-width: 44px; text-align: center; font-style: normal; color: #f3dfae; font-size: 34px; }
+#gcWin .act { position: absolute; z-index: 2; left: 1262px; top: 1738px; width: 346px; height: 66px; padding: 0; }
+#gcWin .act[disabled] { opacity: .35; cursor: default; filter: none; }
+#gcWin .forSkill { position: absolute; z-index: 2; left: 700px; top: 1726px; width: 550px; height: 88px; display: grid; place-items: center; font: 25px Fontin, serif; color: #a9a391; text-align: center; pointer-events: none; text-shadow: 0 2px 3px #000; }
+
+/* ---- gem tooltip ---- */
+#gemTip { position: fixed; z-index: 30; width: 400px; pointer-events: none; display: none; filter: drop-shadow(0 4px 14px #000c); }
+#gemTip.show { display: block; }
+#gemTip .gh { height: 46px; display: flex; align-items: center; justify-content: center; padding: 0 44px; font: 20px FontinSC, serif; color: #1ba29b; text-shadow: 0 1px 3px #000; white-space: nowrap;
+  background: url(art/gemui/itemsheadergemleft.webp) left / auto 100% no-repeat, url(art/gemui/itemsheadergemright.webp) right / auto 100% no-repeat, url(art/gemui/itemsheadergemmiddle.webp) center / calc(100% - 70px) 100% no-repeat; }
+#gemTip .gb { background: rgba(8, 8, 9, .96); border: 1px solid #1d3a39; border-top: 0; margin: 0 6px; padding: 8px 14px 10px; text-align: center; font-size: 14.5px; }
+#gemTip .tags { color: #8a8473; } #gemTip .prop { color: #8a8473; } #gemTip .prop b { color: #fff; font-weight: normal; }
+#gemTip .sep { height: 8px; margin: 5px 0; background: url(art/gemui/itemsseparatorgem.webp) center / 100% 100% no-repeat; }
+#gemTip .desc { color: #1ba29b; } #gemTip .st { color: var(--mod); }
+#gemTip .part { font: 16px FontinSC, serif; color: #e9dfc6; }
+#gemTip .warn { color: #e2604d; margin-top: 6px; } #gemTip .how { color: #9fd28a; margin-top: 6px; font-size: 13.5px; }
+#heldGem { position: fixed; z-index: 40; pointer-events: none; display: none; transform: translate(-50%, -50%); filter: drop-shadow(0 3px 8px #000); }
+#heldGem.show { display: block; }
+
+/* ---- second pass: the window as the game has it ---- */
+#gcWin .body { height: 1626px; }
+#gcWin .gcSub span, #gcWin .gcSub span:hover { cursor: default; color: #e0d6bb; font-size: 30px; }
+#gcWin .gem .mark { position: absolute; right: 24px; top: 6px; width: auto; height: auto; background: none; font: bold 36px Fontin, serif; font-style: normal; color: #b5ae99; text-shadow: 0 2px 3px #000; }
+#gcWin .gem .lvl b, #gcWin .selBar small b { color: #8888ff; font-weight: normal; }
+#gcWin .gem.miss { opacity: .22; }
+#gcWin .gem.hit { box-shadow: inset 0 0 0 3px #ffe9a8aa, inset 0 0 50px #ffe9a855; }
+#gcWin .gem.hit.sel, #gcWin .gem.sel { box-shadow: inset 0 0 0 4px #e7c98b, inset 0 0 44px #e7c98b55; }
+#gcWin .selBar { position: absolute; z-index: 3; left: 222px; top: 1688px; width: 1400px; height: 126px; display: none; align-items: center; gap: 24px; padding: 0 26px;
+  background: linear-gradient(#26241f, #131210); border-top: 2px solid #6b5a36; box-shadow: 0 -14px 26px #000a; }
+#gcWin .selBar.show { display: flex; }
+#gcWin .selBar .what { flex: 1; min-width: 0; }
+#gcWin .selBar .nm { font: 38px FontinSC, serif; color: #ece3ca; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gcWin .selBar .nm small { font: 27px Fontin, serif; color: #a9a391; margin-left: 12px; }
+#gcWin .selBar .ds { font: 25px Fontin, serif; color: #a9a391; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gcWin .selBar .act { position: static; flex: none; width: 320px; height: 78px; font-size: 36px; }
+#skWin .list { height: 1200px; }
+#skWin .info { position: absolute; left: 96px; top: 1388px; width: 1118px; text-align: right; font: 26px Fontin, serif; color: #8a8473; }
+#skWin .info b { color: #d7c9ff; font-weight: normal; }
+#skWin .foot .tray { display: flex; gap: 22px; }
+.uncutGem { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.uncutGem i { width: 86px; height: 86px; background-size: 100% 100%; }
+.uncutGem:hover i { filter: brightness(1.35) drop-shadow(0 0 8px #ffe9a888); }
+.uncutGem span { display: flex; align-items: center; font: 30px Fontin, serif; color: #d9d2bd; }
+.uncutGem b { width: 30px; text-align: center; color: #8a8473; font-weight: normal; } .uncutGem b:hover { color: #fff; }
+.uncutGem em { min-width: 40px; text-align: center; font-style: normal; color: #f3dfae; }
+#gemTip .hov { display: block; width: calc(100% + 28px); margin: -8px -14px 8px; }
+#gemTip .warn b { color: rgb(204, 92, 92); font-weight: normal; }
+#gemTip .recs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin-top: 5px; font-size: 13px; color: #c8c2b0; }
+#gemTip .recs span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.skRow.off .sq, .skRow.off .sock, .skRow.off .nm span { filter: grayscale(1) brightness(.6); }
+#skWin .info b.str { color: #e0563f; } #skWin .info b.dex { color: #58c765; } #skWin .info b.int { color: #6f9bf5; }
+#skWin .info { text-align: center; }
+#skillList .head button { padding: 2px 7px; }

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endgame Maps - Path of Exile Character Builder</title>
+<link rel="stylesheet" href="slide.css">
+<style>
+@font-face { font-family: Fontin; src: url(fonts/fontin-regular.ttf); }
+@font-face { font-family: Fontin; src: url(fonts/fontin-bold.ttf); font-weight: bold; }
+@font-face { font-family: Fontin; src: url(fonts/fontin-italic.ttf); font-style: italic; }
+@font-face { font-family: FontinSC; src: url(fonts/fontin-smallcaps.ttf); }
+:root { --gold: #e7c98b; --text: #c8c2b0; --dim: #8a8473; --panel: rgba(12, 12, 14, .92); --edge: #5b4a2c; --bad: #e2866f; }
+* { box-sizing: border-box; }
+html { scrollbar-color: #5b4a2c #0c0b09; }
+html, body { margin: 0; height: 100%; background: #070910 radial-gradient(ellipse at top, #15110b, #070910 70%) fixed; color: var(--text); font: 15px/1.45 Fontin, Georgia, serif; }
+button, input { font: inherit; color: inherit; }
+a { color: #8fb4ff; }
+#title { position: fixed; top: 0; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; white-space: nowrap; z-index: 5; }
+#title a { padding: 7px 20px 9px; font: 21px FontinSC, Fontin, serif; letter-spacing: 1.5px; color: var(--dim); text-decoration: none; cursor: pointer;
+  background: linear-gradient(#1b1710, #0d0b08); border: 1px solid var(--edge); border-top: 0; border-radius: 0 0 6px 6px; box-shadow: 0 2px 12px #000a, inset 0 0 14px #0009; text-shadow: 0 1px 2px #000; }
+#title a:hover { color: var(--gold); background: linear-gradient(#241e14, #110e09); }
+#title a.on { color: var(--gold); background: linear-gradient(#2a2417, #14110b); border-color: #8a7446; cursor: default; }
+@media (max-width: 1100px) { #title a { padding: 6px 12px 7px; font-size: 15px; letter-spacing: 1px; } }
+@media (max-width: 700px) { #title a { padding: 5px 7px 6px; font-size: 12px; letter-spacing: .3px; } }
+#wrap { position: fixed; inset: 58px 10px 10px; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 10px; max-width: 1360px; margin: 0 auto; }
+.box { background: var(--panel); border: 1px solid var(--edge); border-radius: 4px; overflow: auto; }
+#side { padding: 10px; }
+#find { width: 100%; padding: 6px 9px; border: 1px solid var(--edge); border-radius: 4px; background: #15120c; } #find::placeholder { color: var(--dim); }
+#side h4 { margin: 12px 0 3px; font: 13.5px FontinSC, serif; color: var(--dim); letter-spacing: 1px; }
+#side button { display: block; width: 100%; padding: 5px 9px; border: 1px solid transparent; border-radius: 4px; background: none; text-align: left; cursor: pointer; transition: background .15s, border-color .15s; }
+#side button:hover { background: #221c12; } #side button.on { background: #2c2518; border-color: #8a7446; color: var(--gold); }
+#side button:focus-visible, #find:focus-visible, .item:focus-visible, summary:focus-visible { outline: 1px solid #7fd4ff; outline-offset: -1px; }
+#page { padding: 0 0 24px; }
+#head { position: relative; padding: 18px 24px 16px; min-height: 104px; border-bottom: 1px solid #2a2417; overflow: hidden; }
+#head .art { position: absolute; right: -20px; top: 50%; width: 330px; height: 330px; transform: translateY(-50%); background: center / contain no-repeat; opacity: .85; -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent); mask-image: radial-gradient(closest-side, #000 45%, transparent); pointer-events: none; }
+#head h2 { position: relative; margin: 0 0 4px; font: 30px FontinSC, serif; color: var(--gold); letter-spacing: 1px; }
+#head p { position: relative; margin: 0; max-width: 760px; font-size: 17px; color: #e6dfca; }
+#body { padding: 4px 24px 0; }
+.cols { columns: 2 440px; column-gap: 34px; } .cols section { break-inside: avoid; }
+h3 { margin: 0 0 7px; padding-top: 20px; font: 18px FontinSC, serif; color: var(--gold); letter-spacing: .7px; }
+ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+ol.steps li { position: relative; padding: 5px 0 7px 38px; counter-increment: s; }
+ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 4px; width: 25px; height: 25px; border: 1px solid #8a7446; border-radius: 50%; background: #1b1710; color: var(--gold); font: 14px/23px FontinSC, serif; text-align: center; }
+table.t { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.t th { color: var(--dim); font-weight: normal; font-size: 12.5px; text-align: left; padding: 3px 12px 4px 0; border-bottom: 1px solid #3a3120; }
+table.t td { padding: 6px 12px 6px 0; border-bottom: 1px solid #1c1810; vertical-align: top; overflow-wrap: break-word; } table.t td:first-child { color: #e6dfca; }
+table.t img { display: block; width: 44px; height: 44px; object-fit: contain; }
+.scroll { overflow-x: auto; }
+ul.n { margin: 0; padding: 0; list-style: none; } ul.n li { padding: 5px 0 5px 14px; border-left: 2px solid #5b4a2c; margin: 0 0 6px; } ul.n.bad li { border-color: #b5523f; color: #e9b3a4; }
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 6px; }
+.item { display: flex; align-items: center; gap: 9px; padding: 5px 8px; border: 1px solid #2a2417; border-radius: 4px; background: #100e09; color: var(--text); text-decoration: none; font-size: 13.5px; line-height: 1.2; transition: border-color .15s; }
+.item:hover { border-color: #a08550; } .item.r-unique { color: #d0793b; } .item.r-currency { color: #c9b98d; }
+.itemThumb { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+details { margin-top: 18px; border: 1px solid #3a3120; border-radius: 4px; background: #0f0d09; } summary { padding: 8px 12px; cursor: pointer; font: 17px FontinSC, serif; color: var(--gold); } details > div { padding: 0 12px 10px; }
+.dim { color: var(--dim); } .none { padding: 24px; color: var(--dim); }
+mark { background: #6b5420; color: #fff; border-radius: 2px; }
+@media (max-width: 760px) { #wrap { position: static; display: block; padding: 48px 8px 10px; } #wrap > * { margin-bottom: 10px; } #side nav { display: flex; flex-wrap: wrap; gap: 3px; } #side h4 { width: 100%; margin: 6px 0 0; } #side button { width: auto; } #head, #body { padding-left: 12px; padding-right: 12px; } }
+</style>
+</head>
+<body>
+<nav id="title">
+  <a href="./" title="The character's passive skill tree">Passive Skills</a>
+  <a href="items.html" title="Every item in the game: what it does, where to find it, how it works">Items</a>
+  <a href="craft.html" title="Pick a base and the lines you want: the cheapest way to craft it, the odds and the cost">Crafting</a>
+  <a href="filter.html" title="NeverSink's loot filter: choose what drops show, how they look, and save it into the game">Loot Filter</a>
+  <a class="on" href="maps.html" title="How every endgame mechanic works: Abyss, Breach, Ritual, the Temple, the big bosses and more">Endgame Maps</a>
+  <a href="season.html" title="The current season's league mechanic, live from GGG's servers">Current Season</a>
+</nav>
+<div id="wrap">
+  <aside id="side" class="box"><input id="find" type="search" placeholder="Search, e.g. splinters" aria-label="Search the endgame pages" autocomplete="off"><nav id="list" aria-label="Topics"></nav></aside>
+  <main id="page" class="box" tabindex="-1"><div id="head"></div><div id="body"></div></main>
+</div>
+<script src="old_names.js"></script>
+<script type="module" src="maps_page.js"></script>
+<script type="module" src="keys.js"></script>
+</body>
+</html>

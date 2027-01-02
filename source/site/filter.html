@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loot Filter - Path of Exile Character Builder</title>
+<link rel="stylesheet" href="slide.css">
+<style>
+@font-face { font-family: Fontin; src: url(fonts/fontin-regular.ttf); }
+@font-face { font-family: Fontin; src: url(fonts/fontin-bold.ttf); font-weight: bold; }
+@font-face { font-family: Fontin; src: url(fonts/fontin-italic.ttf); font-style: italic; }
+@font-face { font-family: FontinSC; src: url(fonts/fontin-smallcaps.ttf); }
+:root { --gold: #e7c98b; --text: #c8c2b0; --dim: #8a8473; --panel: rgba(12, 12, 14, .92); --edge: #5b4a2c; }
+* { box-sizing: border-box; }
+html { scrollbar-color: #5b4a2c #0c0b09; }      /* (the lists' scroll bars in the page's colours: they were Windows' white ones) */
+html, body { margin: 0; height: 100%; background: #070910 radial-gradient(ellipse at top, #15110b, #070910 70%) fixed; color: var(--text); font: 15px/1.4 Fontin, Georgia, serif; }
+button, select, input, textarea { font: inherit; color: inherit; }
+a { color: #8fb4ff; }
+#title { position: fixed; top: 0; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; white-space: nowrap; z-index: 5; }
+#title a { padding: 7px 20px 9px; font: 21px FontinSC, Fontin, serif; letter-spacing: 1.5px; color: var(--dim); text-decoration: none; cursor: pointer;
+  background: linear-gradient(#1b1710, #0d0b08); border: 1px solid var(--edge); border-top: 0; border-radius: 0 0 6px 6px; box-shadow: 0 2px 12px #000a, inset 0 0 14px #0009; text-shadow: 0 1px 2px #000; }
+#title a:hover { color: var(--gold); background: linear-gradient(#241e14, #110e09); }
+#title a.on { color: var(--gold); background: linear-gradient(#2a2417, #14110b); border-color: #8a7446; cursor: default; }
+@media (max-width: 1100px) { #title a { padding: 6px 12px 7px; font-size: 15px; letter-spacing: 1px; } }
+#wrap { position: fixed; inset: 58px 10px 10px; display: grid; grid-template-columns: 250px minmax(340px, 1fr) minmax(360px, 470px); gap: 10px; }
+@media (max-width: 1000px) { #wrap { position: static; display: block; padding: 58px 10px 10px; } #wrap > * { margin-bottom: 10px; max-height: none; } }
+.box { background: var(--panel); border: 1px solid var(--edge); border-radius: 4px; overflow: auto; }
+h4 { margin: 12px 0 5px; font: 14px FontinSC, serif; color: var(--gold); letter-spacing: 1px; } h4:first-child { margin-top: 0; }
+#side { padding: 10px; }
+select, .inp { width: 100%; background: linear-gradient(#211c13, #100e0a); border: 1px solid var(--edge); border-radius: 3px; padding: 4px 6px; color: var(--gold); }
+select option { background: #14110b; color: var(--text); }
+.inp { color: #fff; background: #14110b; }
+.about { font-size: 12.5px; color: var(--dim); line-height: 1.35; margin: 4px 0 2px; }
+.btn { display: inline-block; padding: 4px 12px; background: linear-gradient(#2b2416, #15120c); border: 1px solid var(--edge); border-radius: 3px; color: var(--gold); cursor: pointer; }
+.btn:hover { border-color: var(--gold); color: #fff; } .btn.big { width: 100%; margin-top: 6px; padding: 6px; font-size: 16px; } .btn[disabled] { opacity: .45; cursor: default; }
+.btn.small { padding: 1px 8px; font-size: 13px; }
+label.chk { display: flex; gap: 6px; align-items: center; font-size: 13.5px; margin: 4px 0; cursor: pointer; }
+#nav .ch { margin: 10px 0 3px; font: 13px FontinSC, serif; color: var(--dim); letter-spacing: 1px; }
+#nav .sec { padding: 3px 7px; border-radius: 3px; cursor: pointer; font-size: 14px; display: flex; justify-content: space-between; gap: 6px; }
+#nav .sec:hover { background: #ffffff0d; } #nav .sec.on { background: #2a2417; color: var(--gold); } #nav .sec i { color: #d9a54a; font-style: normal; font-size: 12px; }
+#tabs { display: flex; gap: 4px; padding: 8px 10px 0; border-bottom: 1px solid #2a2417; position: sticky; top: 0; background: #0c0c0e; z-index: 2; }
+#tabs span { padding: 4px 14px; border: 1px solid #3c311d; border-bottom: 0; border-radius: 4px 4px 0 0; cursor: pointer; color: var(--dim); font: 15px FontinSC, serif; }
+#tabs span.on { color: var(--gold); background: #1b1710; border-color: var(--edge); }
+#main { padding: 0; }
+#body { padding: 10px 12px; }
+.secHead { font: 20px FontinSC, serif; color: var(--gold); margin: 4px 0 6px; }
+.ladder { width: 100%; border-collapse: collapse; font-size: 13px; } .ladder th { text-align: left; color: var(--dim); font-weight: normal; border-bottom: 1px solid #3a3226; padding: 4px 6px; } .ladder td { padding: 4px 6px; border-bottom: 1px solid #241f18; vertical-align: top; } .ladder td.n { text-align: right; white-space: nowrap; } .ladder a { color: var(--gold); }
+.sub { margin: 14px 0 6px; padding-top: 8px; border-top: 1px solid #221d13; font: 16px FontinSC, serif; color: #d8c79c; }
+.ttl { margin: 12px 0 4px; font: 14px FontinSC, serif; color: #b9a578; letter-spacing: .5px; }
+.desc { font-size: 13px; color: var(--dim); margin: 3px 0 8px; } .warn { font-size: 13px; color: #e0915a; margin: 3px 0 8px; }
+.tier { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
+.tier:hover { background: #ffffff08; } .tier.on { background: #2a2417; border-color: #6b5835; }
+.tier.gone { opacity: .45; }
+.tier .nm { flex: 1; min-width: 0; font-size: 14px; } .tier .nm small { display: block; color: var(--dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tier .chg { color: #d9a54a; font-size: 12px; }
+.shd { display: flex; gap: 2px; flex: none; }
+.shd b { width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid #3c311d; border-radius: 3px; font: 12px Fontin, sans-serif; color: var(--dim); background: #14110b; }
+.shd b.on.S { background: #2c5d2a; color: #fff; border-color: #58a050; } .shd b.on.H { background: #6b2a22; color: #fff; border-color: #b05040; } .shd b.on.D { background: #3a3a3a; color: #fff; border-color: #777; }
+.shd b:hover { border-color: var(--gold); }
+.lbl { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 110px; max-width: 45%; padding: 1px 7px; border: 1px solid transparent;
+  font-family: FontinSC, Fontin, serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.lbl.hidden { text-decoration: line-through; opacity: .45; }
+.marks { display: inline-flex; gap: 3px; align-items: center; flex: none; }
+.beam { width: 4px; height: 18px; border-radius: 2px; box-shadow: 0 0 6px currentColor; background: currentColor; }
+.beam.temp { opacity: .55; }
+.snd { font-size: 11px; color: #ccc; border: 1px solid #555; border-radius: 8px; padding: 0 5px; }
+#edit { padding: 12px 14px; }
+#edit .empty { color: var(--dim); text-align: center; margin-top: 40px; }
+.prev { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 18px 8px; margin: 6px 0 10px; border: 1px solid #2a2417; border-radius: 4px;
+  background: #1d2118 radial-gradient(ellipse at center, #2e3326, #11140d 75%); }
+.prev .lbl { max-width: 100%; min-width: 0; }
+.row { display: grid; grid-template-columns: 112px 1fr; gap: 6px; align-items: center; margin: 5px 0; font-size: 13.5px; }
+.row > span:first-child { color: var(--dim); }
+.ctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ctl select, .ctl .inp { width: auto; padding: 2px 4px; }
+.ctl input[type=number] { width: 70px; } .ctl input[type=range] { width: 120px; } .ctl input[type=color] { width: 34px; height: 24px; padding: 0; border: 1px solid #3c311d; background: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 4px 1px 2px; border: 1px solid #3c311d; border-radius: 3px; background: #14110b; font-size: 13px; cursor: grab; }
+.chip:hover { border-color: var(--gold); } .chip.added { border-color: #58a050; } .chip.dragging { opacity: .4; }
+.chip .pr { color: #d9c27a; font-size: 11.5px; margin-left: 2px; }
+.snd[data-snd] { cursor: pointer; } .snd[data-snd]:hover { border-color: var(--gold); color: #fff; }
+.chip button { border: 0; background: none; color: var(--dim); cursor: pointer; padding: 0 2px; } .chip button:hover { color: #fff; }
+.tier.dropok { outline: 1px dashed var(--gold); }
+.itemThumb { display: inline-flex; align-items: center; justify-content: center; flex: none; } .itemThumb > span { display: block; }
+.note { font-size: 12.5px; color: var(--dim); margin-top: 8px; }
+.ok { color: #8fd18a; } .bad { color: #e0715a; }
+#menuPop { position: fixed; z-index: 30; display: none; background: #14110b; border: 1px solid var(--edge); border-radius: 3px; box-shadow: 0 4px 18px #000; padding: 4px 0; min-width: 200px; max-height: 60vh; overflow: auto; }
+#menuPop div { padding: 3px 12px; cursor: pointer; font-size: 13.5px; } #menuPop div:hover { background: #2a2417; color: var(--gold); }
+#menuPop .h { color: var(--dim); cursor: default; font-size: 12px; } #menuPop .h:hover { background: none; color: var(--dim); }
+.chgList div { padding: 5px 0; border-bottom: 1px solid #1d1912; font-size: 13.5px; display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+#find { margin-bottom: 8px; }
+.ground { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: center; padding: 16px 10px; margin: 8px 0; border: 1px solid #2a2417; border-radius: 4px;
+  background: #1d2118 radial-gradient(ellipse at center, #2e3326, #11140d 80%); min-height: 80px; }
+.drop { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; } .drop .lbl { min-width: 0; max-width: none; } .drop.hid { opacity: .38; } .drop.on .lbl { outline: 1px dashed #fff; }
+.simForm { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 10px; font-size: 13.5px; }
+.simForm label { display: flex; flex-direction: column; gap: 2px; color: var(--dim); } .simForm .inp, .simForm select { width: 100%; }
+body.wide #wrap { grid-template-columns: 250px minmax(340px, 1fr); } body.wide #edit { display: none; }
+.kboxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 8px; max-width: 1400px; }
+.kbox { border: 1px solid #2f2818; border-radius: 4px; background: #0f0d09; padding: 6px 8px; }
+.kbox.set-show { border-color: #3c6a37; } .kbox.set-hide { border-color: #7a3a2e; } .kbox.set-pick { border-color: #8a7446; grid-column: 1 / -1; }
+.kh { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.kh .nm { flex: 1 1 180px; min-width: 150px; font-size: 14.5px; } .kh .nm small { display: block; color: var(--dim); font-size: 12px; }
+.pkBody { margin-top: 6px; padding-top: 6px; border-top: 1px solid #2a2417; }
+.pk { display: grid; grid-template-columns: 120px 1fr; gap: 8px; padding: 4px 0; font-size: 13.5px; align-items: start; }
+.pk > span:first-child { color: var(--dim); display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+.tk { display: inline-flex; align-items: center; gap: 4px; margin: 1px 12px 1px 0; cursor: pointer; white-space: nowrap; }
+.tk input[type=checkbox] { accent-color: #8a7446; }
+.pk .items { display: flex; flex-wrap: wrap; } .pk .items .tk { min-width: 220px; }
+.pk .grp { display: block; margin-bottom: 3px; } .pk .grp b { color: #b9a578; font-weight: normal; margin-right: 6px; }
+.seg { display: inline-flex; flex: none; border: 1px solid #3c311d; border-radius: 3px; overflow: hidden; }
+.seg b { padding: 3px 10px; font: 13px Fontin, serif; color: var(--dim); background: #14110b; cursor: pointer; border-left: 1px solid #3c311d; white-space: nowrap; }
+.seg b:first-child { border-left: 0; } .seg b:hover { color: #fff; }
+.seg b.on.auto { background: #2a2417; color: var(--gold); } .seg b.on.pick { background: #6b5422; color: #fff; } .seg b.on.show { background: #2c5d2a; color: #fff; } .seg b.on.hide { background: #6b2a22; color: #fff; }
+.why { margin-top: 8px; padding: 8px 10px; background: #120f0a; border-left: 2px solid #8a7446; font-size: 13.5px; }
+</style>
+</head>
+<body>
+<nav id="title">
+  <a href="./" title="The character's passive skill tree">Passive Skills</a>
+  <a href="items.html" title="Every item in the game: what it does, where to find it, how it works">Items</a>
+  <a href="craft.html" title="Pick a base and the lines you want: the cheapest way to craft it, the odds and the cost">Crafting</a>
+  <a class="on" href="filter.html" title="NeverSink's loot filter: choose what drops show, how they look, and save it into the game">Loot Filter</a>
+  <a href="maps.html" title="How every endgame mechanic works: Abyss, Breach, Ritual, the Temple, the big bosses and more">Endgame Maps</a>
+  <a href="season.html" title="The current season's league mechanic, live from GGG's servers">Current Season</a>
+</nav>
+<div id="wrap">
+  <aside id="side" class="box">
+    <h4>Strictness</h4>
+    <select id="strict"></select>
+    <div class="about" id="strictAbout"></div>
+    <h4>Look</h4>
+    <select id="style"></select>
+    <div class="about" id="styleAbout"></div>
+    <h4>Save it</h4>
+    <input id="fname" class="inp" maxlength="80" spellcheck="false" title="The filter's name in the game's Item Filter list">
+    <button class="btn big" id="saveGame" title="Writes the filter into the game's filter folder">Save into the game</button>
+    <button class="btn big" id="download">Download the .filter file</button>
+    <div class="about" id="saveMsg"></div>
+    <h4>Sections</h4>
+    <input id="find" class="inp" placeholder="Find an item or tier..." autocomplete="off" spellcheck="false">
+    <div id="nav"></div>
+    <h4>Quick changes</h4>
+    <label class="chk"><input type="checkbox" data-q="noSounds"> No drop sounds</label>
+    <label class="chk"><input type="checkbox" data-q="noIcons"> No minimap icons</label>
+    <label class="chk"><input type="checkbox" data-q="noBeams"> No light beams</label>
+    <label class="chk"><input type="checkbox" data-q="bigIcons"> Every minimap icon at its biggest</label>
+    <label class="chk"><input type="checkbox" data-q="positional"> Sounds come from where the item fell</label>
+    <h4>Prices</h4>
+    <div class="about" id="priceInfo">No prices loaded.</div>
+    <button class="btn small" id="refreshPrices" title="Asks GGG's currency exchange for today's currency prices, and poe.ninja for uniques (no sign-in needed)">Refresh prices</button>
+    <h4>My changes</h4>
+    <div class="about" id="chgCount"></div>
+    <button class="btn small" id="saveSettings" title="A file with your changes, to keep or to move to another PC">Save my changes</button>
+    <button class="btn small" id="loadSettings">Open saved changes</button>
+    <button class="btn small" id="resetAll">Undo all</button>
+    <input type="file" id="settingsFile" accept=".json" hidden>
+    <div class="about" id="credit"></div>
+  </aside>
+  <main id="main" class="box">
+    <div id="tabs"><span data-t="mine" class="on">My filter</span><span data-t="custom">Customize (every tier)</span><span data-t="themes">Colours and sounds</span><span data-t="sim">Try drops</span><span data-t="changes">My changes</span><span data-t="popular">Popular filters</span></div>
+    <div id="body"></div>
+  </main>
+  <section id="edit" class="box"><div class="empty">Pick a tier in the middle to change how its items look, or whether they show at all.</div></section>
+</div>
+<div id="menuPop"></div>
+<script src="old_names.js"></script>
+<script type="module" src="filter_page.js"></script>
+<script type="module" src="keys.js"></script>
+</body>
+</html>

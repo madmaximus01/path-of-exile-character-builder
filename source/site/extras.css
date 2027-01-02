@@ -1,0 +1,235 @@
+/* undo / redo, saves, level and totals (extras.js) */
+#tools .btns button:disabled { opacity: .4; cursor: default; filter: none; }
+#levelRow { font-size: 13px; color: var(--dim); gap: 8px; }
+#levelRow label { display: flex; align-items: center; gap: 6px; font: 13px FontinSC, serif; letter-spacing: 1px; color: var(--gold); }
+#level { width: 58px; padding: 2px 4px; background: #14110b; border: 1px solid var(--edge); border-radius: 3px; color: #fff; text-align: center; }
+#levelInfo .bad { color: #e2866f; }
+.xpanel { display: none; width: 372px; max-height: 46vh; overflow: auto; padding: 8px 10px; background: var(--panel); border: 1px solid var(--edge); border-radius: 4px; font-size: 13.5px; user-select: text; }
+.xpanel.show { display: block; }
+/* the Calculate panel (calc.js): the calculator's numbers */
+/* beside the right-hand column, top to bottom, scrolling inside itself (it is too long to fit under the tools box) */
+#calcPanel { position: fixed; top: var(--calcT, 52px); right: 400px; z-index: 15; max-height: calc(100vh - var(--calcT, 52px) - 44px); box-shadow: 0 4px 18px #000b; }
+/* (a cross only where it lies over the column its button is in: it could not be closed there any more, 28 Dec 2026) */
+#calcPanel .bpClose { display: none; }
+@media (max-width: 1100px) { #calcPanel { right: 8px; top: 48px; } #calcPanel .bpClose { display: block; } }
+#calcPanel .row { display: flex; gap: 6px; align-items: center; margin: 3px 0; padding: 0; color: var(--dim); }      /* (the padding of the plaques on the right cut the picked words off, 28 Dec 2026) */
+#calcPanel select { min-width: 0; flex: 1; padding: 3px 6px; }
+#calcPanel .note { margin: 5px 0; color: var(--dim); font-size: 12.5px; }
+#calcPanel .bad { color: #ff7b6b; } #calcPanel .good { color: #9fe08a; }
+#calcPanel .busy { float: right; font: 12px Fontin, serif; color: var(--dim); }
+/* a build's Details: how it works */
+#buildPanel .explain p { line-height: 1.4; }
+#buildPanel .ckBox.bk-gems { --ck: #1ba29b; } #buildPanel .ckBox.bk-asc { --ck: #e7c98b; } #buildPanel .ckBox.bk-gear { --ck: #d6d65a; } #buildPanel .ckBox li:last-child { margin-bottom: 0; } #buildPanel .ckSay { color: #a9a391; }
+/* hover words in a build's explanation and skills (term_tips.js): a dotted underline, and the pop-up box */
+/* each word in the colour of the name in its own pop-up, the game's colours: gems teal, uniques orange, other items
+   (currency, runes, flasks) the currency tan, keystones and ascendancy passives gold, notables and keywords pale gold */
+.term { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: help; }
+.term:hover { filter: brightness(1.35); }
+.t-skill, .t-support, .t-spirit, #termTip .th.skill, #termTip .th.support, #termTip .th.spirit { color: #1ba29b; }
+.t-unique, #termTip .th.unique { color: #af6025; }
+.t-item, #termTip .th.item { color: #aa9e82; }
+.t-keystone, #termTip .th.keystone { color: #f6e2b0; }
+.t-asc, #termTip .th.asc { color: #e7c98b; }
+.t-notable, .t-keyword, #termTip .th.notable, #termTip .th.keyword { color: #e9dfc6; }
+#buildPanel b .term { font-weight: normal; }
+/* the Details skills list: a skill on its own line, larger, with its icon; its supports below, smaller, indented */
+#buildPanel ul:has(> .bpGem) { list-style: none; padding-left: 0; }
+#buildPanel li.bpGem { margin: 0 0 8px; padding: 4px 6px 5px; background: #ffffff08; border-left: 2px solid #1ba29b; border-radius: 2px; }
+#buildPanel .bpGemName { display: flex; align-items: center; gap: 7px; font: 15px FontinSC, Fontin, serif; }
+#buildPanel .bpGemName .tIcon { border-radius: 50%; }
+#buildPanel .bpGemSup { display: flex; flex-wrap: wrap; gap: 3px 10px; margin: 3px 0 0 29px; font-size: 12.5px; }
+#buildPanel .bpGemSup .sup { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+#buildPanel .bpGemSup .term { color: #8fc9c4; }
+#buildPanel .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; box-shadow: 0 0 3px currentColor; }
+.dot.c-str { background: #d0533f; color: #d0533f; } .dot.c-dex { background: #5fb85a; color: #5fb85a; }
+.dot.c-int { background: #4f8fe0; color: #4f8fe0; } .dot.c-white { background: #d9d4c4; color: #d9d4c4; } .dot.c-rune { background: #b8a676; color: #b8a676; }
+/* the Details ascendancy order as numbered steps, laid out like the skills: number, the passive's icon, its name, its stats */
+#buildPanel ol.bpAscList { list-style: none; padding-left: 0; margin: 0; }
+#buildPanel li.bpAsc { margin: 0 0 7px; padding: 4px 6px 5px; background: #ffffff08; border-left: 2px solid #e7c98b; border-radius: 2px; }
+#buildPanel .bpAscName { display: flex; align-items: center; gap: 7px; font: 15px FontinSC, Fontin, serif; }
+#buildPanel .bpAscNum { flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 11px Fontin, serif;
+  color: #14110b; background: #e7c98b; }
+#buildPanel .bpAscIcon { flex: none; border-radius: 50%; box-shadow: 0 0 0 1px #8a7446, 0 0 6px #000; }
+#buildPanel .bpAscStats { margin: 2px 0 0 62px; font-size: 12.5px; line-height: 1.35; color: #8888ff; }
+/* the Details gear list, laid out like the skills: picture and name in the rarity's colour, slot and link below, runes */
+#buildPanel ul:has(> .bpItem) { list-style: none; padding-left: 0; }
+#buildPanel li.bpItem { margin: 0 0 7px; padding: 4px 6px 5px; background: #ffffff08; border-left: 2px solid #c8c8c8; border-radius: 2px; cursor: help; }
+#buildPanel li.bpItem:hover { background: #ffffff12; }
+#buildPanel .bpItemName { display: flex; align-items: center; gap: 7px; }
+.itemThumb { display: inline-flex; align-items: center; justify-content: center; flex: none; } .itemThumb > span { display: block; }
+#buildPanel .bpItemName b { font: 15px FontinSC, Fontin, serif; color: #c8c8c8; }
+#buildPanel li.r-unique { border-left-color: #af6025; } #buildPanel li.r-unique .bpItemName b { color: #af6025; }
+#buildPanel li.r-rare { border-left-color: #d6d65a; } #buildPanel li.r-rare .bpItemName b { color: #ffff77; }
+#buildPanel li.r-magic { border-left-color: #8888ff; } #buildPanel li.r-magic .bpItemName b { color: #8888ff; }
+#buildPanel .bpLater { color: #e0b050; white-space: nowrap; }
+#buildPanel .bpItemSub { display: flex; gap: 10px; align-items: baseline; margin: 1px 0 0 37px; font-size: 12.5px; color: var(--dim); }
+/* gear we filled in where the guide gives none (13 Dec 2026) */
+#buildPanel .bpItemRunes { display: flex; flex-wrap: wrap; gap: 3px 10px; margin: 3px 0 0 37px; font-size: 12.5px; }
+#buildPanel .bpItemRunes .sup { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+#termTip { position: fixed; z-index: 61; display: none; width: 360px; pointer-events: none; font: 14px/1.4 Fontin, serif; filter: drop-shadow(0 4px 14px #000d); }
+#termTip.show { display: block; }
+#termTip .th { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 6px 10px; border: 1px solid #5a4a2a; border-bottom: 0; background: linear-gradient(#1b1610, #0d0b08);
+  font: 16px FontinSC, Fontin, serif; color: #e9dfc6; }
+#termTip .th small { flex-basis: 100%; font: 12.5px Fontin, serif; color: #9a927e; }
+#termTip .tb { padding: 7px 12px 9px; background: rgba(8, 8, 9, .96); border: 1px solid #3a3122; }
+#termTip .tb > div + div { margin-top: 6px; padding-top: 6px; border-top: 1px solid #2a2417; }
+#termTip .tb > div.itemPic { margin: 2px auto 4px; padding: 0; border: 0; }
+#termTip .tg { color: #7f7f7f; font-size: 13px; } #termTip .d { color: #c8c2b0; } #termTip .m { color: #8888ff; } #termTip .a { color: #b8a676; }
+#termTip .f { color: #af6025; font-style: italic; } #termTip .w { color: #8a8170; font-size: 12.5px; }
+#termTip .tIcon { display: inline-block; flex: none; }
+/* item pop-ups (items.js): the game's own colours for rarities and modifiers */
+#itemTip { position: fixed; z-index: 60; display: none; width: 360px; pointer-events: none; font: 14px/1.35 Fontin, serif; text-align: center; filter: drop-shadow(0 4px 14px #000d); }
+#itemTip.show { display: block; }
+#itemTip .ih { padding: 6px 10px 7px; border: 1px solid #5a4a2a; border-bottom: 0; background: linear-gradient(#1b1610, #0d0b08); font: 17px FontinSC, Fontin, serif; }
+#itemTip .ih .b { font-size: 15px; }
+#itemTip .ih.unique { color: #af6025; border-color: #af6025; } #itemTip .ih.rare { color: #ffff77; border-color: #8c7a3a; }
+#itemTip .ih.magic { color: #8888ff; border-color: #4a4a9a; } #itemTip .ih.normal { color: #c8c8c8; }
+#itemTip .ib { padding: 6px 12px 9px; background: rgba(8, 8, 9, .96); border: 1px solid #3a3122; border-top: 1px solid #5a4a2a; }
+.itemPic { margin: 6px auto 4px; filter: drop-shadow(0 2px 6px #000); }
+#itemTip .ib > div.itemPic { padding: 0; border: 0; }
+#itemTip .ib > div { padding: 3px 0; } #itemTip .ib > div + div { border-top: 1px solid #2a2417; }
+#itemTip .ip { color: #7f7f7f; } #itemTip .ip b { color: #fff; font-weight: normal; } #itemTip .ip .k { color: #9a9a9a; }
+#itemTip .ir { color: #7f7f7f; } #itemTip .ir b { color: #fff; font-weight: normal; }
+#itemTip .im, #itemTip .mods { color: #8888ff; } #itemTip .runes { color: #b8a676; }
+#itemTip .note { color: #8a8170; font-size: 12.5px; } #itemTip .slot { color: #6f6758; font-size: 12px; }
+#buildPanel .gearRow a.itemLink { font-size: 12px; color: #8fb4ff; }
+#buildPanel .gearRow { cursor: help; }
+/* what each gear line is (items.js, from tools/gear_tiers.py): a small note under the line */
+#itemTip .tt { display: block; margin: -1px 0 3px; font-size: 11.5px; color: #8a8170; }
+#itemTip .tt.k-prefix { color: #9fa3c9; } #itemTip .tt.k-suffix { color: #b5a3c9; }
+#itemTip .tt.k-desecrated { color: #7fcf8f; } #itemTip .tt.k-essence { color: #d9b37a; } #itemTip .tt.k-crafted { color: #9ad0ff; }
+#itemTip .tt.k-rune { color: #b8a676; } #itemTip .tt.k-implicit, #itemTip .tt.k-anoint, #itemTip .tt.k-enchant { color: #8a8170; }
+#itemTip .ifacts { color: #9a927e; font-size: 12.5px; } #itemTip .ifacts b { color: #fff; font-weight: normal; }
+#itemTip .corr { color: #d20000; }
+#itemTip .src { display: block; margin: -2px 0 4px; font-size: 11.5px; font-style: italic; color: #c9b98a; }
+#itemTip .legend { color: #7a7262; font-size: 11.5px; line-height: 1.35; text-align: left; } #buildPanel .gearRow:hover { background: #ffffff0d; }
+/* in a passive's hover box: what allocating or refunding it changes (calc.js tipDiff) */
+.calcDiff { margin-top: 8px; padding-top: 6px; border-top: 1px solid #3a3122; font-size: 13px; line-height: 1.35; }
+.calcDiff .h { color: var(--dim); margin-bottom: 2px; } .calcDiff .sub { color: #c8b98f; margin: 6px 0 1px; font-size: 12px; } .calcDiff .up { color: #9fe08a; } .calcDiff .down { color: #ff8a7a; } .calcDiff .same { color: var(--dim); }
+.calcDiff .verdict { margin: 4px 0 6px; padding: 5px 8px; border-left: 3px solid #776a4f; background: rgba(255,255,255,0.03); } .calcDiff .verdict b { display: block; font-size: 14px; margin-bottom: 2px; } .calcDiff .v-yes { border-color: #6fbf5a; } .calcDiff .v-yes b { color: #9fe08a; } .calcDiff .v-maybe { border-color: #d8b24a; } .calcDiff .v-maybe b { color: #e8c86a; } .calcDiff .v-no { border-color: #d0604f; } .calcDiff .v-no b { color: #ff8a7a; } .calcDiff .v-same b { color: #c8b98f; }
+/* the engine's settings in the Build Stats panel */
+#calcPanel .setH { margin-top: 10px; } #calcPanel .setH small, #calcPanel summary small { color: var(--dim); font: 12px Fontin, serif; }
+#calcPanel .setH button { float: right; font-size: 12px; padding: 1px 6px; }
+#calcPanel details { margin: 3px 0; border: 1px solid #2a2417; border-radius: 3px; background: #0d0b08; }
+#calcPanel summary { cursor: pointer; padding: 3px 7px; font: 13px FontinSC, serif; color: var(--gold); }
+#calcPanel .opts { padding: 2px 8px 6px; }
+#calcPanel .opt { display: flex; align-items: center; gap: 6px; justify-content: space-between; padding: 2px 0; color: #cfc6b2; font-size: 12.5px; }
+#calcPanel .opt input[type="checkbox"] { order: -1; } #calcPanel label.opt:has(input[type="checkbox"]) { justify-content: flex-start; }
+#calcPanel .opt.set { color: #ffd98a; }
+#calcPanel .opt select, #calcPanel .opt input[type="number"] { width: 130px; flex: none; padding: 2px 4px; background: #14110b; border: 1px solid #3c311d; color: #fff; border-radius: 3px; }
+/* Compare an item, and which line to reforge (2026-12-12) */
+#calcPanel #cmpBox { width: 100%; height: 54px; resize: vertical; background: #14110b; border: 1px solid #3c311d; color: #fff; border-radius: 3px; font: 12px Consolas, monospace; }
+#calcPanel .calcDiff { line-height: 1.35; }
+#calcPanel .refList { margin-top: 8px; font-size: 12.5px; } #calcPanel .refList .h { color: var(--gold); margin-bottom: 4px; }
+#calcPanel .refList ol { margin: 4px 0; padding-left: 20px; } #calcPanel .refList li { margin-bottom: 5px; }
+#calcPanel .refList li > div { font-size: 12px; } #calcPanel .refList .up { color: #9fe08a; } #calcPanel .refList .down { color: #ff8a7a; } #calcPanel .refList .same { color: var(--dim); }
+#calcPanel .refList li.first > b { color: #ffd27a; }
+#calcPanel #mineBox { width: 100%; height: 54px; resize: vertical; background: #14110b; border: 1px solid #3c311d; color: #fff; border-radius: 3px; font: 12px Consolas, monospace; }
+#calcPanel #extraBox { width: 100%; height: 90px; resize: vertical; background: #14110b; border: 1px solid #3c311d; color: #fff; border-radius: 3px; font: 12px Consolas, monospace; } #calcPanel #extraBox ~ .note ul { margin: 2px 0 6px; padding-left: 18px; }
+#calcPanel .mineList { list-style: none; margin: 6px 0; padding: 0; } #calcPanel .mineList li { display: flex; gap: 6px; align-items: center; padding: 2px 0; font-size: 12.5px; cursor: help; }
+#calcPanel .mineList select { width: 110px; flex: none; padding: 1px 3px; background: #14110b; border: 1px solid #3c311d; color: #fff; }
+#calcPanel .mineList b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: normal; }
+#calcPanel .mineList button { flex: none; padding: 0 5px; }
+.r-unique { color: #af6025; } .r-rare { color: #ffff77; } .r-magic { color: #8888ff; } .r-normal, .r-currency { color: #c8c8c8; }
+#calcPanel .offC { color: #ff6a4d; } #calcPanel .defC { color: #6fa8ff; }
+#calcPanel .row button { flex: none; } #calcPanel button[disabled] { opacity: .6; cursor: wait; }
+table.calc { width: 100%; border-collapse: collapse; margin-top: 4px; }
+table.calc th { text-align: left; padding: 6px 0 2px; font: 13px FontinSC, serif; color: var(--gold); border-bottom: 1px solid #3c311d; }
+table.calc tr[title] { cursor: help; } table.calc td { padding: 2px 0; } table.calc td:last-child { text-align: right; color: #fff; white-space: nowrap; }
+table.calc td.bottle { white-space: normal; padding-left: 14px; vertical-align: top; } table.bottles td:first-child { vertical-align: top; width: 38%; }
+.xpanel h4 { margin: 0 0 6px; font: 14px FontinSC, serif; color: var(--gold); }
+.xpanel input[type="text"], .xpanel input:not([type]) { width: 100%; padding: 4px 6px; margin-bottom: 6px; background: #14110b; border: 1px solid #3c311d; border-radius: 3px; color: #fff; outline: 0; }
+.xpanel button { background: linear-gradient(#2b2416, #15120c); border: 1px solid var(--edge); border-radius: 3px; padding: 3px 8px; font: 13px FontinSC, serif; color: var(--gold); cursor: pointer; }
+.xpanel button:hover { filter: brightness(1.3); }
+table.calc td.said { white-space: normal; padding-left: 14px; vertical-align: top; }
+.tot { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; border-top: 1px solid #221d13; color: var(--mod); }
+.tot i { color: var(--dim); font-style: normal; white-space: nowrap; }
+.saveNew { display: flex; gap: 6px; margin: 4px 0 6px; } .saveNew input { flex: 1; margin: 0 !important; }
+.save { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid #221d13; }
+.save b { display: block; font-weight: normal; color: #e9dfc6; } .save small { color: var(--dim); }
+.save span { display: flex; gap: 4px; flex: none; }
+#pasteBox { width: 100%; height: 62px; resize: vertical; padding: 4px 6px; background: #14110b; border: 1px solid #3c311d; border-radius: 3px; color: #fff; font: 12px Consolas, monospace; outline: 0; }
+.jw select { max-width: 330px; } .jlines { max-width: 380px; white-space: normal; font-size: 13px; color: var(--mod); } .jlines i { color: var(--dim); }
+.juniq { color: #d98b4a; font: 15px FontinSC, serif; } #tip .recipe .jname { color: #e9dfc6; font: 15px FontinSC, serif; }
+
+/* characters and the guide check (2026-12-05) */
+.charHead { margin: 8px 0 2px; font: 13px FontinSC, serif; letter-spacing: .5px; color: #c9b98f; } .charHead small { color: var(--dim); }
+#charPick { flex: 1; background: #14110b; color: #e9dfc6; border: 1px solid #3c311d; border-radius: 3px; padding: 2px 4px; }
+#cmpOut p { margin: 4px 0; line-height: 1.4; } #cmpOut .warn { color: #e0a070; } #cmpOut .src { font-size: 12px; color: var(--dim); }
+#cmpOut table.cmp { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 4px 0; } #cmpOut .cmp td, #cmpOut .cmp th { padding: 2px 4px; border-bottom: 1px solid #221d13; text-align: left; }
+#cmpOut .cmp th { color: var(--dim); font-weight: normal; } #cmpOut ul.adv { margin: 2px 0 4px 16px; padding: 0; } #cmpOut ul.adv li { margin: 2px 0; line-height: 1.4; }
+#cmpOut ul.adv li.gearHead { list-style: none; margin: 6px 0 2px -16px; color: var(--gold); }
+#cmpOut ul.adv li small { color: var(--dim); }
+/* Link account (Character): like the calculator's Character Import */
+.acctBtn { flex: 1; }
+.acctBox { margin: 2px 0 8px; padding: 6px 8px; border: 1px solid #4a3f2c; background: rgba(20, 16, 10, .55); }
+.acctBox h5 { margin: 0 0 4px; font: 13px FontinSC, serif; letter-spacing: .5px; color: #c9b98f; }
+.acctBox select { flex: 1; min-width: 0; }
+.acctBox .adok { color: #8fd17a; } .acctBox .adwarn { color: #e0c27a; } .acctBox .adbad { color: #e2665a; }
+.acctGo span { align-self: center; color: var(--dim); }
+.acctLab { margin: 6px 0 0; font-size: 12px; color: var(--dim); } .acctGo { flex-wrap: wrap; margin-top: 2px; } .acctGo button { flex: 1 1 auto; }
+.acctOpt { display: block; margin: 2px 0; color: var(--dim); cursor: pointer; } .acctOpt input { vertical-align: -2px; margin-right: 4px; }
+.acctBox details { margin-top: 6px; } .acctBox summary { cursor: pointer; color: #c9b98f; }
+.acctSteps { margin: 4px 0 6px 18px; padding: 0; } .acctSteps li { margin: 2px 0; }
+/* Character panel (right-hand side): Character Import, the calculator's sign-in ported (engine/poe_account.py) */
+.acctBox h5 .ggSmall { float: right; padding: 0 6px; font-size: 11px; }
+.ggLab { align-self: center; color: var(--dim); }
+/* the Character window's Gear list: slot, then the item's name in its rarity's colour (hover shows the item) */
+.charGear { list-style: none; margin: 4px 0 6px; padding: 0; }
+.charGear li { display: flex; gap: 8px; align-items: baseline; padding: 2px 0; border-top: 1px solid #221d13; font-size: 13px; cursor: help; }
+.charGear li span { flex: none; width: 92px; color: var(--dim); font-size: 12px; }
+.charGear li b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: normal; }
+/* grabbed builds kept on this PC: the name over its buttons (the column is narrow) */
+.save.ggKept { flex-direction: column; align-items: stretch; gap: 3px; }
+.save.ggKept span { flex-wrap: wrap; }
+.save.ggKept button[data-a="ggkDel"] { margin-left: auto; }
+.savesChar { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; } .savesChar button { margin-left: auto; }
+/* Character: a window of its own under the right-hand buttons, down to the bottom (charPlace sets its width and height) */
+#charPanel.show { max-height: none; box-sizing: border-box; padding: 10px 12px; font-size: 14px; }
+#charPanel h3, #cmpPanel h3 { margin: 0 0 8px; font: 17px FontinSC, serif; color: var(--gold); }
+#charPanel h4 { margin: 12px 0 6px; }
+#charPanel .bpClose, #cmpPanel .bpClose, #calcPanel .bpClose { position: sticky; top: 0; float: right; margin: -4px -8px 0 6px; padding: 1px 8px; background: linear-gradient(#2b2416, #15120c); border: 1px solid var(--edge); border-radius: 3px; color: var(--dim); font: 14px Fontin, serif; cursor: pointer; }
+#charPanel .bpClose:hover, #cmpPanel .bpClose:hover, #calcPanel .bpClose:hover { color: var(--gold); border-color: var(--gold); }
+/* Check your build: its own window left of the right-hand column (cmpPlace sets right, top, height) */
+#cmpPanel.show { position: fixed; z-index: 15; width: 470px; max-height: none; box-sizing: border-box; padding: 10px 14px; font-size: 14px; box-shadow: 0 6px 22px #000c; }
+#charPanel button.linkBig { display: block; width: 100%; margin: 4px 0 6px; padding: 8px; font-size: 16px; border-color: var(--gold); }
+#charBtn.on { color: #fff; border-color: var(--gold); }
+
+.chkProg { margin: 6px 0 4px; }
+.chkBar { height: 10px; border: 1px solid var(--edge); border-radius: 5px; background: #14110b; overflow: hidden; }
+.chkBar i { display: block; height: 100%; width: 0; border-radius: 5px; transition: width .3s ease;
+  background: linear-gradient(90deg, #6b5226, #d9b46a 70%, #f0d79a); box-shadow: 0 0 8px #d9b46a66; }
+.chkMsg { display: flex; justify-content: space-between; gap: 10px; margin-top: 5px; font-size: 13px; color: var(--dim); }
+.chkMsg b { color: var(--gold); font-weight: normal; font-variant-numeric: tabular-nums; }
+#cmpPanel .nearBox { --near: #8a7350; margin: 10px 0 12px; padding: 9px 12px 8px; border: 1px solid #5b4a2c; border-left: 4px solid var(--near); border-radius: 4px; background: linear-gradient(#211a10, #120f0a); box-shadow: inset 0 1px 0 rgba(231, 201, 139, .08), 0 2px 8px #0008; }
+#cmpPanel .near-ok { --near: #7fc46a; } #cmpPanel .near-warn { --near: #e0b45a; } #cmpPanel .near-bad { --near: #d9604f; }
+#cmpPanel .nearLab { font: 12px FontinSC, serif; letter-spacing: 1px; color: var(--dim); }
+#cmpPanel .nearTop { display: flex; align-items: baseline; gap: 10px; margin: 1px 0 5px; }
+#cmpPanel a.nearName { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 19px/1.2 FontinSC, serif; color: #f0d79a; text-decoration: none; } #cmpPanel a.nearName:hover { color: #fff1c9; text-decoration: underline; }
+#cmpPanel .nearPc { font: bold 21px Fontin, serif; color: var(--near); }
+#cmpPanel .nearBar { height: 6px; margin-bottom: 7px; border-radius: 3px; background: #0a0805; box-shadow: inset 0 0 0 1px #3c311d; overflow: hidden; } #cmpPanel .nearBar i { display: block; height: 100%; background: var(--near); }
+#cmpPanel .nearBox h4 { margin: 9px 0 3px; padding-top: 7px; border-top: 1px solid #33291a; }
+#cmpPanel .nearMore { margin: 7px 0 4px; border: 1px solid #33291a; border-radius: 3px; background: #0d0b08; } #cmpPanel .nearMore summary { padding: 3px 8px; cursor: pointer; color: #c9b98f; } #cmpPanel .nearMore summary:hover { color: var(--gold); } #cmpPanel .nearMore table.cmp { margin: 0 8px 6px; width: calc(100% - 16px); }
+/* every section of the Build check in its own box, both sides (advisor.js boxes), and of Build details (app.js bpBox) */
+:is(#advPanel, #cmpPanel, #buildPanel) .ckBox { --ck: #8a7350; margin: 10px 0 12px; padding: 8px 12px; border: 1px solid #5b4a2c; border-left: 4px solid var(--ck); border-radius: 4px; background: linear-gradient(#1c1710, #110e0a); box-shadow: inset 0 1px 0 #ffffff0a, 0 1px 5px #0008; }
+:is(#advPanel, #cmpPanel, #buildPanel) .ck-ok { --ck: #7fc46a; } :is(#advPanel, #cmpPanel, #buildPanel) .ck-warn { --ck: #e0b45a; } :is(#advPanel, #cmpPanel, #buildPanel) .ck-bad { --ck: #d9604f; }
+:is(#advPanel, #cmpPanel, #buildPanel) .ckTop { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; padding-bottom: 5px; border-bottom: 1px solid #33291a; }
+:is(#advPanel, #cmpPanel, #buildPanel) .ckBox .ckTop > h4, :is(#advPanel, #cmpPanel, #buildPanel) .ckBox .ckTop > .adHead { flex: 1; min-width: 0; margin: 0; font: 17px/1.2 FontinSC, serif; color: #f0d79a; }
+:is(#advPanel, #cmpPanel, #buildPanel) .ckSay { font: bold 13px Fontin, serif; color: var(--ck); white-space: nowrap; }
+:is(#advPanel, #cmpPanel, #buildPanel) .ckBox > :last-child { margin-bottom: 0; }
+:is(#cmpPanel .nearMore, #cmpPanel .adCamp, #advPanel .adCamp, .ncList) { interpolate-size: allow-keywords; } :is(#cmpPanel .nearMore, #cmpPanel .adCamp, #advPanel .adCamp, .ncList) > summary { list-style: none; user-select: none; cursor: pointer; } :is(#cmpPanel .nearMore, #cmpPanel .adCamp, #advPanel .adCamp, .ncList) > summary::-webkit-details-marker { display: none; }
+:is(#cmpPanel .nearMore, #cmpPanel .adCamp, #advPanel .adCamp, .ncList) > summary::before { content: '\25B8'; display: inline-block; margin-right: 6px; transition: transform .25s ease; } :is(#cmpPanel .nearMore, #cmpPanel .adCamp, #advPanel .adCamp, .ncList)[open] > summary::before { transform: rotate(90deg); }
+:is(#cmpPanel .nearMore, #cmpPanel .adCamp, #advPanel .adCamp, .ncList)::details-content { height: 0; overflow: hidden; opacity: 0; transition: height .3s ease, opacity .3s ease, content-visibility .3s allow-discrete; } :is(#cmpPanel .nearMore, #cmpPanel .adCamp, #advPanel .adCamp, .ncList)[open]::details-content { height: auto; opacity: 1; }
+.ncList > ul { margin: 3px 0 4px; padding-left: 20px; } .ncList li { margin: 2px 0; } #calcPanel .ncList > summary { padding: 3px 8px; }
+/* your gear against the guide's: a card an item (27 Dec 2026) */
+#cmpPanel .gtList { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+#cmpPanel .gtCard { --gt: #6d6250; padding: 6px 10px 7px; border: 1px solid #33291a; border-left: 3px solid var(--gt); border-radius: 3px; background: #0c0a07; }
+#cmpPanel .gt-get { --gt: #7ee05a; } #cmpPanel .gt-trade { --gt: #f0a63a; } #cmpPanel .gt-keep { --gt: #6fb6f0; }
+#cmpPanel .gtTop { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; } #cmpPanel .gtSlot { font: 15px FontinSC, serif; color: var(--gold); flex: 1; white-space: nowrap; }
+#cmpPanel .gtTop .vd { font-size: 12.5px; } #cmpPanel .gtWho { margin: 1px 0 4px; font-size: 13px; } #cmpPanel .gtTo { color: var(--dim); padding: 0 3px; }
+#cmpPanel .gtNums { display: grid; grid-template-columns: minmax(70px, 122px) 1fr minmax(70px, 122px) 1fr; gap: 1px 6px; padding-top: 4px; border-top: 1px solid #241d12; font-size: 12.5px; } #cmpPanel .gtWhat { color: var(--dim); }
+#cmpPanel .gtUp { color: #8fd17a; } #cmpPanel .gtDown { color: #e2866f; } #cmpPanel .gtUp, #cmpPanel .gtDown { white-space: nowrap; } #cmpPanel .gtMore { margin-top: 3px; font-size: 12.5px; color: #cfc6b2; }
+:is(#cmpPanel, #calcPanel) .qAsk { display: inline; } #calcPanel .qAsk { display: block; margin: 6px 0; padding: 6px 8px; border: 1px solid #5b4a2c; border-radius: 3px; font-size: 12.5px; }
+:is(#cmpPanel, #calcPanel) .qAsk .saveNew { display: flex; align-items: center; gap: 8px; margin: 4px 0; } :is(#cmpPanel, #calcPanel) .qAsk .ggLab { flex: 0 0 130px; } :is(#cmpPanel, #calcPanel) .qAsk select { flex: 1; min-width: 0; }
+/* what each support gives (support_worth.js) */
+#calcPanel .swT { width: 100%; border-collapse: collapse; font-size: 12.5px; } #calcPanel .swT th { text-align: left; padding: 7px 6px 3px 0; color: #c8aa6e; } #calcPanel .swT td { padding: 3px 6px 3px 0; vertical-align: top; } #calcPanel .swT td.v { white-space: nowrap; text-align: right; padding-right: 10px; } #calcPanel .swgood { color: #8fd08f; } #calcPanel .swbad { color: #ff8a6a; }

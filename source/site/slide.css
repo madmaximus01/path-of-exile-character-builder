@@ -1,0 +1,32 @@
+
+/* 1. folded parts (details): open and shut */
+details { interpolate-size: allow-keywords; }
+details::details-content { height: 0; overflow: hidden; opacity: 0; transition: height .3s ease, opacity .3s ease, content-visibility .3s allow-discrete; }
+details[open]::details-content { height: auto; opacity: 1; }
+
+/* 2. pick lists (select): the list is the page's own instead of Windows', so it can slide, and looks like the rest */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { display: inline-block; position: relative; box-sizing: border-box; padding-right: 22px !important; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; interpolate-size: allow-keywords; }
+  /* (the arrow is a picture on the box: as a letter in it, a long name pushed it out of sight) */
+  select::picker-icon { display: none; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23b08a4a' stroke-width='1.6'/%3E%3C/svg%3E"), linear-gradient(#211c13, #100e0a) !important; background-repeat: no-repeat !important; background-position: right 7px center, 0 0 !important; background-size: 9px 6px, 100% 100% !important; }
+  select:disabled { opacity: .5; cursor: default; }
+  /* (unrolled, not grown: a list of 80 was at its full height after a fifth of the time, and seemed to snap open) */
+  ::picker(select) { box-sizing: border-box; clip-path: inset(0 -30px 100% -30px); opacity: 0; overflow: hidden auto; max-height: min(420px, 100%); margin: 2px 0; padding: 3px; color: #d6d0bd; background: #14110b; border: 1px solid #5b4a2c; border-radius: 4px; box-shadow: 0 6px 22px #000c; scrollbar-width: thin; scrollbar-color: #5b4a2c #0000;
+    transition: clip-path .3s ease, opacity .3s ease, overlay .3s allow-discrete, display .3s allow-discrete; }
+  select:open::picker(select) { clip-path: inset(0 -30px -30px -30px); opacity: 1; }
+  @starting-style { select:open::picker(select) { clip-path: inset(0 -30px 100% -30px); opacity: 0; } }
+  select option { min-height: 0; padding: 4px 8px; border-radius: 3px; color: #d6d0bd; background: none; cursor: pointer; }
+  select option::checkmark { display: none; }
+  select option:checked { color: #e7c98b; background: #2a2417; }
+  select option:is(:hover, :focus-visible) { color: #fff; background: #3a2f1a; outline: none; }
+  select option:disabled { color: #7d766a; background: none; cursor: default; }
+  select optgroup { color: #9a937f; background: none; }
+}
+
+/* 3. windows and menus that drop from a button (.drops, or one of these) */
+@keyframes dropOpen { from { clip-path: inset(0 -30px 100% -30px); opacity: 0; } to { clip-path: inset(0 -30px -30px -30px); opacity: 1; } }
+:is(.xpanel, .gpop, #buildPanel, #lfMenu, #skillList, #importPanel, #filterPanel).show, #menuPop, #price.on, #offer:not([hidden]) { animation: dropOpen .3s ease; }
+
+@media (prefers-reduced-motion: reduce) { details::details-content, ::picker(select) { transition: none; } .show, #menuPop, #price.on, #offer { animation: none !important; } }

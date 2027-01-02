@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Current Season - Path of Exile Character Builder</title>
+<link rel="stylesheet" href="slide.css">
+<style>
+@font-face { font-family: Fontin; src: url(fonts/fontin-regular.ttf); }
+@font-face { font-family: Fontin; src: url(fonts/fontin-bold.ttf); font-weight: bold; }
+@font-face { font-family: Fontin; src: url(fonts/fontin-italic.ttf); font-style: italic; }
+@font-face { font-family: FontinSC; src: url(fonts/fontin-smallcaps.ttf); }
+:root { --gold: #e7c98b; --text: #c8c2b0; --dim: #8a8473; --panel: rgba(12, 12, 14, .92); --edge: #5b4a2c;
+  /* each faction's colour as the game's own faction banners have it (art/season/title_*.webp): Ezomyte red, Karui green,
+     Maraketh amber */
+  --Ezomyte: #d0584a; --Maraketh: #d9a24a; --Karui: #5fbf6a; --none: #6d6a62; }
+* { box-sizing: border-box; }
+html { scrollbar-color: #5b4a2c #0c0b09; }      /* (the lists' scroll bars in the page's colours: they were Windows' white ones) */
+html, body { margin: 0; height: 100%; background: #070910 radial-gradient(ellipse at top, #15110b, #070910 70%) fixed; color: var(--text); font: 15px/1.4 Fontin, Georgia, serif; }
+button, select, input { font: inherit; color: inherit; }
+a { color: #8fb4ff; }
+#title { position: fixed; top: 0; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; white-space: nowrap; z-index: 5; }
+#title a { padding: 7px 20px 9px; font: 21px FontinSC, Fontin, serif; letter-spacing: 1.5px; color: var(--dim); text-decoration: none; cursor: pointer;
+  background: linear-gradient(#1b1710, #0d0b08); border: 1px solid var(--edge); border-top: 0; border-radius: 0 0 6px 6px; box-shadow: 0 2px 12px #000a, inset 0 0 14px #0009; text-shadow: 0 1px 2px #000; }
+#title a:hover { color: var(--gold); background: linear-gradient(#241e14, #110e09); }
+#title a.on { color: var(--gold); background: linear-gradient(#2a2417, #14110b); border-color: #8a7446; cursor: default; }
+@media (max-width: 1100px) { #title a { padding: 6px 12px 7px; font-size: 15px; letter-spacing: 1px; } }
+#wrap { position: fixed; inset: 58px 10px 10px; display: grid; grid-template-columns: 290px minmax(360px, 1fr) minmax(360px, 480px); gap: 10px; }
+@media (max-width: 1100px) { #wrap { position: static; display: block; padding: 58px 10px 10px; } #wrap > * { margin-bottom: 10px; } }
+.box { background: var(--panel); border: 1px solid var(--edge); border-radius: 4px; overflow: auto; }
+h3 { margin: 0 0 2px; font: 20px FontinSC, serif; color: var(--gold); letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+h3 img { width: 40px; height: 40px; flex: none; }
+h4 { margin: 14px 0 6px; font: 14px FontinSC, serif; color: var(--gold); letter-spacing: 1px; } h4:first-child { margin-top: 0; }
+.dim { color: var(--dim); } .small { font-size: 12.5px; }
+#side, #lists { padding: 12px; }
+.notes p { margin: 0 0 7px; font-size: 13.5px; }
+.fields { margin: 4px 0 0; font-size: 12.5px; color: var(--dim); } .fields b { color: var(--text); font-weight: normal; }
+.banner { margin: 0 0 10px; padding: 7px 9px; border: 1px solid #a08550; border-radius: 4px; background: #2a2417; font-size: 13px; }
+.pick { display: flex; flex-wrap: wrap; gap: 4px; }
+.pick button { padding: 3px 10px; font-size: 13.5px; border: 1px solid var(--edge); border-radius: 4px; background: #15120c; color: var(--text); cursor: pointer; transition: background .2s, border-color .2s; }
+.pick button:hover { border-color: #a08550; background: #221c12; }
+.pick button.on { border-color: var(--gold); background: #2c2518; color: #fff; }
+.pick button .sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+/* your faction: the game's own town pictures (Ezomyte's river town, Karui's island, Maraketh's desert city) */
+.towns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.towns button { padding: 0; border: 2px solid #2a2417; border-radius: 4px; background: #0c0a07; cursor: pointer; overflow: hidden; transition: border-color .2s, filter .2s; filter: saturate(.6) brightness(.8); }
+.towns button img { display: block; width: 100%; aspect-ratio: 377 / 431; object-fit: cover; }
+.towns button span { display: block; padding: 2px 0 3px; font: 13px FontinSC, serif; letter-spacing: .5px; }
+.towns button:hover { filter: none; border-color: #a08550; }
+.towns button.on { filter: none; border-color: var(--gold); box-shadow: 0 0 10px #e7c98b55; }
+#noFaction { margin-top: 5px; padding: 1px 9px; font-size: 12.5px; border: 1px solid var(--edge); border-radius: 4px; background: #15120c; color: var(--dim); cursor: pointer; }
+#noFaction.on { color: #fff; border-color: var(--gold); }
+/* a faction's own banner behind its heading (the game's faction panel title bars) */
+h4.banner { margin: 16px -4px 6px; padding: 9px 12px; min-height: 34px; background-size: 100% 100%; color: #f3e6c4; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.fl { display: inline-block; width: 18px; height: 18px; vertical-align: -4px; margin-right: 4px; }
+.bar { display: flex; height: 14px; margin: 6px 0 4px; border-radius: 3px; overflow: hidden; border: 1px solid #000; }
+.bar span { display: block; height: 100%; }
+.counts { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13.5px; }
+.counts i { font-style: normal; color: var(--dim); font-size: 12px; }
+.f-Ezomyte { color: var(--Ezomyte); } .f-Maraketh { color: var(--Maraketh); } .f-Karui { color: var(--Karui); } .f-none { color: var(--none); }
+#upd { margin-top: 6px; font-size: 12px; color: var(--dim); }
+#refresh { margin-top: 6px; padding: 4px 12px; border: 1px solid #a08550; border-radius: 4px; background: linear-gradient(#3a3020, #1a150d); color: var(--gold); cursor: pointer; }
+#refresh:hover { border-color: var(--gold); color: #fff; } #refresh:disabled { opacity: .6; cursor: wait; }
+#mapBox { position: relative; display: flex; flex-direction: column; }
+#mapHead { padding: 8px 12px; border-bottom: 1px solid #221d13; font-size: 13px; color: var(--dim); }
+#map { flex: 1; min-height: 420px; width: 100%; display: block; }
+#map line { stroke: #4a4232; stroke-width: .06; }
+#map line.front { stroke: #c9a227; stroke-width: .09; }
+#map circle { stroke: #000; stroke-width: .06; cursor: pointer; }
+#map image { pointer-events: none; }
+#map circle.mine { stroke: #fff; stroke-width: .12; }
+#map circle.sel { stroke: #fff; stroke-width: .22; }
+#map circle.key { stroke: #7fd4ff; stroke-width: .24; }
+#map:focus-visible { outline: 1px solid #7fd4ff; outline-offset: -2px; }
+#map circle.flag { stroke: #f3e6c4; stroke-width: .14; stroke-dasharray: .18 .12; }
+#map text { font: .4px Fontin, serif; fill: #f3e6c4; text-anchor: middle; dominant-baseline: central; pointer-events: none; paint-order: stroke; stroke: #000; stroke-width: .08; }
+#tip { position: fixed; z-index: 20; display: none; max-width: 320px; padding: 7px 10px; background: rgba(8, 8, 9, .96); border: 1px solid #5a4a2a; border-radius: 3px; font-size: 13px; pointer-events: none; box-shadow: 0 4px 14px #000c; }
+#tip b { color: #fff; font-weight: normal; }
+#detail { margin-top: 10px; padding: 8px 10px; background: #120f0a; border-left: 2px solid #8a7446; border-radius: 2px; font-size: 13.5px; }
+#detail table { border-collapse: collapse; width: 100%; } #detail td { padding: 1px 6px 1px 0; vertical-align: top; } #detail td:first-child { color: var(--dim); white-space: nowrap; }
+.nb { display: inline-block; margin: 1px 4px 1px 0; padding: 0 6px; border-radius: 8px; background: #1b1810; cursor: pointer; font-size: 12.5px; }
+.nb:hover { background: #2c2518; }
+table.t { border-collapse: collapse; width: 100%; font-size: 13px; margin: 2px 0 4px; }
+table.t th { color: var(--dim); font-weight: normal; font-size: 12px; text-align: left; padding: 2px 6px 2px 0; border-bottom: 1px solid #2a2417; }
+table.t td { padding: 3px 6px 3px 0; border-bottom: 1px solid #16130d; }
+table.t td.n, table.t th.n { text-align: right; white-space: nowrap; }
+table.t tr.row { cursor: pointer; } table.t tr.row:hover td { background: #ffffff0a; } table.t tr.sel td { background: #2a2417; }
+.acct { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.empty { color: var(--dim); font-size: 13px; padding: 4px 0; }
+</style>
+</head>
+<body>
+<nav id="title">
+  <a href="./" title="The character's passive skill tree">Passive Skills</a>
+  <a href="items.html" title="Every item in the game: what it does, where to find it, how it works">Items</a>
+  <a href="craft.html" title="Pick a base and the lines you want: the cheapest way to craft it, the odds and the cost">Crafting</a>
+  <a href="filter.html" title="NeverSink's loot filter: choose what drops show, how they look, and save it into the game">Loot Filter</a>
+  <a href="maps.html" title="How every endgame mechanic works: Abyss, Breach, Ritual, the Temple, the big bosses and more">Endgame Maps</a>
+  <a class="on" href="season.html" title="The current season's league mechanic, live from GGG's servers">Current Season</a>
+</nav>
+<div id="wrap">
+  <aside id="side" class="box">
+    <div id="banner"></div>
+    <h3><img src="art/season/war.webp" alt=""><span id="seasonName">Current Season</span></h3>
+    <div class="dim small" id="seasonSub"></div>
+    <h4>League</h4>
+    <div class="pick" id="leagues"></div>
+    <h4>Your faction</h4>
+    <div class="towns" id="factions"></div>
+    <button id="noFaction" title="Show the war without picking a side">No faction</button>
+    <h4>The war</h4>
+    <div id="summary" class="empty">Asking GGG's servers...</div>
+    <div id="upd"></div>
+    <button id="refresh" title="Ask GGG's servers again now (it also asks by itself every few minutes)">&#x21bb; Refresh</button>
+    <div id="detail" hidden></div>
+    <h4>About this season</h4>
+    <div class="notes" id="notes"></div>
+    <div class="fields" id="fields"></div>
+  </aside>
+  <main id="mapBox" class="box"><div id="mapHead">The war map: every castle a faction holds, lines to the castles next to it. Bigger = more commanders. Click a castle for its details (with the keyboard: Tab, arrows, Enter).</div><svg id="map" tabindex="0" role="application" aria-label="War map. Arrows go from castle to castle, Enter opens its details"></svg></main>
+  <section id="lists" class="box"></section>
+</div>
+<div id="tip"></div>
+<script src="old_names.js"></script>
+<script type="module" src="season_page.js"></script>
+<script type="module" src="keys.js"></script>
+</body>
+</html>
