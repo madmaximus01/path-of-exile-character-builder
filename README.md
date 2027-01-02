@@ -188,4 +188,10 @@ The faction war and its castles.
 
 ![The faction war and its castles](current-season.png)
 
+## Source code and licence
+
+The app's code is in the [source](source) folder, with a [page on how it is laid out](source/README.md) and how to try a change.
+
+[MIT licence](LICENSE). The calculator in `source/site/engine/calculator` is partly other people's open source and has its [own MIT licence](source/site/engine/calculator/LICENSE.md). Path of Exile 2 and its pictures, texts and data belong to Grinding Gear Games.
+
 This is a fan-made app. It is not made or endorsed by Grinding Gear Games.
