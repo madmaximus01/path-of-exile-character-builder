@@ -889,14 +889,20 @@ export function initCalc(ctx) {
     h += `<div class="row"><button id="calcSupports"${W.busy ? ' disabled' : ''}>${W.busy ? 'Working it out...' : fresh ? 'Work it out again' : 'Show what each support gives'}</button></div>`;
     if (W.error) h += `<p class="bad">${esc(W.error)}</p>`;
     else if (W.list && !fresh) h += '<p class="note">The build has changed since: work it out again.</p>';
-    else if (fresh) h += window.SupportWorth.table(W.list) || '<p class="note">No supports in this build yet.</p>';
+    else if (fresh) h += window.SupportWorth.table(W.list, whyOf()) || '<p class="note">No supports in this build yet.</p>';
     return h;
+  }
+  // what a support gives besides damage, in words (support_why.js, 2 Jan 2027)
+  function whyOf() {
+    const Y = window.SupportWhy, G = S.skills && S.skills.G, m = S.model; if (!Y || !G || !G.byId) return null;
+    const ctx = Y.context(G, S.skills.state().skills, [...m.eff().keys()].map((id) => m.nodes.get(id)).filter(Boolean).map((n) => ({ name: n.name, notable: n.kind === 'notable', stats: m.view(n).stats || [] })));
+    return (r) => Y.line(Y.why(r.support, r.skill, ctx));
   }
   async function runSupports() {
     if (W.busy) return;
     W.busy = true; W.error = ''; render();
     const sig = C.last;
-    try { if (!window.SupportWorth) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'support_worth.js'; s.onload = ok; s.onerror = no; document.head.append(s); }); W.list = (await window.SupportWorth.ask(request(), 'all'))._supports; W.sig = sig; } catch (e) { W.error = 'The calculator gave no answer. Try again.'; }
+    try { for (const [n, f] of [['SupportWorth', 'support_worth.js'], ['SupportWhy', 'support_why.js']]) if (!window[n]) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.append(s); }); W.list = (await window.SupportWorth.ask(request(), 'all'))._supports; W.sig = sig; } catch (e) { W.error = 'The calculator gave no answer. Try again.'; }
     W.busy = false; render();
   }
 

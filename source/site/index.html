@@ -234,9 +234,9 @@ body:has(.gpop.show, #skillList.show, #buildPanel.show, #lfMenu.show) #ovNote.sh
   <a id="tabSeason" href="season.html" title="The current season's league mechanic, live from GGG's servers">Current Season</a>
 </nav>
 
-<div id="ovNote"><button id="ovNoteX" title="Close this note">&#10005;</button><h3>In-game overlay</h3>
-  <p>In the game, press <b>Ctrl + Shift + F9</b> to show or hide it.</p>
-  <p>Price an item: hover over it and press <b>Ctrl + C</b>, then <b>Ctrl + Shift + F11</b>.</p>
+<div id="ovNote"><button id="ovNoteX" title="Close this note">&#10005;</button><h3>Price check in the game</h3>
+  <p>Hover over an item and press <b>Ctrl + C</b>, then <b>Ctrl + Shift + F11</b>. The same key closes it.</p>
+  <p>Show or hide the overlay: <b>Ctrl + Shift + F9</b>.</p>
   <p>Move it or use its buttons: <b>Ctrl + Shift + F10</b>.</p>
   <p><small>Set the game to Windowed Fullscreen in its options, or it cannot show.</small></p></div>
 
@@ -255,10 +255,9 @@ body:has(.gpop.show, #skillList.show, #buildPanel.show, #lfMenu.show) #ovNote.sh
   <div id="skillList"></div>
   <div id="planBox">
     <select id="stage"></select>
-    <div class="btns"><button id="planAlloc" title="Picking a build or a stage puts it on the tree; this puts it back after changes you made by hand">Allocate</button><button id="planInfo" title="Skills, gear and notes from the guide">Build details</button></div>
-    <div class="btns" style="margin-top:6px"><button id="planFilter" title="A loot filter made for this build: pick how strict, then save it into the game">Loot filter for this build</button></div>
+    <div class="btns"><button id="planAlloc" title="Picking a build or a stage puts it on the tree; this puts it back after changes you made by hand">Allocate</button><button id="planFilter" title="A loot filter made for this build: pick how strict, then save it into the game">Loot filter for this build</button></div>
   </div>
-  <div id="buildHint">Click a build card above: it goes straight onto the tree. Its <b>Build details</b> button (skills, gear and how it works) and a list to choose its level range appear here.</div>
+  <div id="buildHint">Click a build card above: it goes straight onto the tree. Its skills, gear and how it works open beside it, and a list to choose its level range appears here. Click the card again to close or open them.</div>
   <div id="lfMenu"></div>
   <div id="buildPanel"></div>
 </div>

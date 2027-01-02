@@ -135,7 +135,7 @@
 
     // a rare or magic item: its good lines
     if (!it.lines.some((l) => l.kind === 'mod')) return { ...out, kind: 'no', why: half };      // (a rare or magic one always has some: "Sell it to a vendor" was said of a copy cut short)
-    const want = [], left = [], missed = [], pseudo = { ele: 0, chaos: 0, life: 0 }, all = /^(jewels|charms|life flasks|mana flasks)$/.test(cls);
+    const want = [], spare = [], left = [], missed = [], pseudo = { ele: 0, chaos: 0, life: 0 }, all = /^(jewels|charms|life flasks|mana flasks)$/.test(cls);
     for (const l of it.lines) {
       if (l.kind === 'rune') continue;
       const p = plain(l.text), v = nums(l.text);
@@ -149,15 +149,14 @@
       const codes = codesOf(stats, p, cls);
       if (!codes) { if (all) missed.push(l.text); else if (/\d/.test(l.text)) left.push(l.text); continue; }
       const i = all ? 0 : WANT.findIndex((w) => w.re.test(p) && (!w.on || w.on.test(cls)));
-      if (i < 0) { if (!(LOCAL[cat.split('.')[0]] || /^$/).test(p)) left.push(l.text); continue; }
       const n = v.length > 1 && /# to #/.test(p) ? (v[0] + v[1]) / 2 : v[0];
+      // (worth nothing by itself: not asked for, unless the player ticks it)
+      if (i < 0) { if (!(LOCAL[cat.split('.')[0]] || /^$/).test(p)) { left.push(l.text); if (n > 0 && !spare.some((x) => x.p === p)) spare.push(bound({ p, n, text: l.text, codes, min: floor(n * 0.9) })); } continue; }
       if (!(n > 0) && !all) { left.push(l.text); continue; }
       const w = all ? {} : WANT[i], same = want.find((x) => x.p === p);
       if (same) { if (n > same.n) Object.assign(same, { n, text: l.text }); continue; }          // (one modifier twice, a crafted one beside its own: the site asks for one of them)
       const x = { p, n, i, text: l.text, name: w.name || '', minor: !!w.minor, codes, min: n > 0 ? (w.exact ? n : floor(n * 0.9)) : null };
-      // "30% reduced" is -30 in the site's own words (trade_stats.json's third value): at least as good is that or lower
-      if (n > 0 && codes.some((c) => c[2] === -1)) { x.min = null; if (GOOD_LESS.test(p)) x.max = -floor(n * 0.9); else x.min = -n; }
-      want.push(x);
+      want.push(bound(x));
     }
     const sum = [];
     const add = (id, n, text, i) => { if (n > 0) sum.push({ id, n, i, text, min: floor(n * 0.9) }); };
@@ -168,7 +167,10 @@
     const eq = {}, eqText = [];
     ownNumber(it, cat, cls, eq, eqText);
     const good = eqText.concat(list.map((x) => x.text));
-    if (!good.length) return { ...out, kind: 'no', good, left, vendor: true, why: 'Nothing on it that players pay for.' };
+    const rows = eqText.map((text, k) => { const key = Object.keys(eq)[k]; return { text, on: true, way: 'least', v: eq[key].min, n: eq[key].min / 0.95, key }; })
+      .concat(list.map((x) => row(x, true)), spare.filter((x) => !want.some((w) => w.p === x.p)).map((x) => row(x, false)));
+    const ask = (set) => { const e = {}, l = []; rows.forEach((r, k) => { if (!set[k].on) return; if (r.key) e[r.key] = { min: set[k].v }; else l.push(r.make(set[k].v)); }); return query(it, cat, l, e); };
+    if (!good.length) return { ...out, kind: 'no', good, left, rows, ask, vendor: true, why: 'Nothing on it that players pay for.' };
     // the boots with no speed, and so on: what its kind has to have to sell (what_players_want.md)
     const lack = cls === 'boots' && !want.some((x) => x.name === 'movement speed') ? 'No movement speed: hardly anyone buys boots without it.'
       : missed.length ? `Not part of this price, as it cannot be searched for: ${missed.join('; ')}.`
@@ -177,8 +179,13 @@
     const core = list.filter((x) => !x.minor).slice(0, weapon ? 1 : 3);
     const searches = [query(it, cat, list, eq)];
     if (weapon ? list.length > 1 : core.length < list.length || (core.length && Object.keys(eq).length)) searches.push(query(it, cat, core, weapon ? eq : {}));
-    return { ...out, kind: 'mods', note: marked(it), good, left, lack, searches, core: (weapon ? eqText : []).concat(core.map((x) => x.text)) };
+    return { ...out, kind: 'mods', note: marked(it), good, left, lack, rows, ask, searches, core: (weapon ? eqText : []).concat(core.map((x) => x.text)) };
   }
+  // "30% reduced" is -30 in the site's own words (trade_stats.json's third value): at least as good is that or lower
+  // one line to tick: way 'least' or 'most' (what its number asks for), '' when it has none; n what the item itself has
+  const row = (x, on) => { const up = x.max == null && x.min != null && x.min >= 0, down = x.max != null || (x.min != null && x.min < 0), avg = /# to #/.test(x.p || '');
+    return { text: x.text, on, avg, n: x.n, way: up || x.max != null ? 'least' : down ? 'most' : '', v: up ? x.min : x.max != null ? -x.max : down ? -x.min : null, make: (v) => (up ? { ...x, min: v } : x.max != null ? { ...x, max: -v } : down ? { ...x, min: -v } : x) }; };
+  function bound(x) { if (x.n > 0 && x.codes.some((c) => c[2] === -1)) { x.min = null; if (GOOD_LESS.test(x.p)) x.max = -floor(x.n * 0.9); else x.min = -x.n; } return x; }
   // a weapon's damage a second or an armour's best defence, as the site filters on it -> eq, and in words -> eqText
   function ownNumber(it, cat, cls, eq, eqText) {
     if (/^weapon\./.test(cat) && !CASTER.test(cls) && it.dps > 0) {
@@ -218,7 +225,7 @@
       const codes = (codesOf(stats, whole, out.cls) || []).filter(([, k, way]) => k.includes('e') && way !== -1), n = v.length > 1 && /# to #/.test(p) ? (v[0] + v[1]) / 2 : v[0];
       if (!codes.length || UNSURE.test(whole.replace(/cost efficiency/g, ''))) { if (r) skip.push(l.text); continue; }
       const down = less(whole), q = r ? Math.max(0, Math.min(1, (down ? r[1] - n : n - r[0]) / (r[1] - r[0]))) : null, fine = r && r[1] - r[0] < 1 ? 1000 : 10, low = (x) => (Math.abs(x) >= 10 ? Math.floor(x) : Math.floor(x * fine + 1e-6) / fine);      // (0.15 to 0.2 Charges a second: in tenths every roll was the same)
-      rolled.push({ n, q, codes, value: down ? { max: -low(-(r ? Math.max(n, r[0]) + (r[1] - r[0]) / 10 : n > 0 ? n * 1.1 : n * 0.9)) } : { min: low(r ? Math.min(n, r[1]) - (r[1] - r[0]) / 10 : n > 0 ? n * 0.9 : n * 1.1) }, text: l.text + (r ? ` (rolls ${r[0]} to ${r[1]})` : '') });
+      rolled.push({ n, q, avg: v.length > 1 && /# to #/.test(p), codes, value: down ? { max: -low(-(r ? Math.max(n, r[0]) + (r[1] - r[0]) / 10 : n > 0 ? n * 1.1 : n * 0.9)) } : { min: low(r ? Math.min(n, r[1]) - (r[1] - r[0]) / 10 : n > 0 ? n * 0.9 : n * 1.1) }, text: l.text + (r ? ` (rolls ${r[0]} to ${r[1]})` : '') });
     }
     // a Runeforged or Runemastered base comes in several versions of one name (three "Runemastered Warding Quarterstaff": 47 to 78 damage or
     // 78 to 129): its damage or defence is asked for too, and its own lines, which can differ as well, are told (28 Dec 2026)
@@ -229,16 +236,19 @@
     }
     if (!rolled.length && !eqText.length) return { ...byName, skip };
     const all = rolled.sort((a, b) => (b.q == null ? 1 : b.q) - (a.q == null ? 1 : a.q)), best = all.filter((x) => x.q == null || x.q >= 0.75);
-    const ask = (list, any) => {
+    const ask = (list, any, own = eq) => {
       const and = [], groups = []; let room = 9;                           // (the site's limit: see query())
       for (const x of list) {
         const ids = x.codes.map(([s]) => ({ id: `explicit.${s}`, value: x.value }));
         if ((room -= ids.length) < 0) break;
         if (ids.length === 1) and.push(ids[0]); else groups.push({ type: 'count', value: { min: 1 }, filters: ids });
       }
-      return { status: { option: 'securable' }, name, type: base, stats: [{ type: 'and', filters: and }, ...groups], filters: { ...(!any && eqText.length ? { equipment_filters: { filters: eq } } : {}), ...(it.corrupted ? {} : { misc_filters: { filters: { corrupted: { option: 'false' } } } }) } };
+      return { status: { option: 'securable' }, name, type: base, stats: [{ type: 'and', filters: and }, ...groups], filters: { ...(!any && Object.keys(own).length ? { equipment_filters: { filters: own } } : {}), ...(it.corrupted ? {} : { misc_filters: { filters: { corrupted: { option: 'false' } } } }) } };
     };
-    return { ...out, kind: 'mods', unique: true, good: eqText.concat(all.map((x) => x.text)), skip, left: [], core: best.map((x) => x.text), searches: [ask(all), ask([], true), ...(best.length && best.length < all.length ? [ask(best)] : [])],
+    const rows = eqText.map((text, k) => { const key = Object.keys(eq)[k]; return { text, on: true, way: 'least', v: eq[key].min, n: eq[key].min / 0.95, key }; })
+      .concat(all.map((x) => ({ text: x.text, on: true, avg: x.avg, n: x.n, way: x.value.max != null ? 'most' : 'least', v: x.value.max ?? x.value.min, make: (v) => ({ ...x, value: x.value.max != null ? { max: v } : { min: v } }) })));
+    const pick = (set) => { const e = {}, l = []; rows.forEach((r, k) => { if (!set[k].on) return; if (r.key) e[r.key] = { min: set[k].v }; else l.push(r.make(set[k].v)); }); return ask(l, false, e); };
+    return { ...out, kind: 'mods', unique: true, rows, ask: pick, good: eqText.concat(all.map((x) => x.text)), skip, left: [], core: best.map((x) => x.text), searches: [ask(all), ask([], true), ...(best.length && best.length < all.length ? [ask(best)] : [])],
       note: marked(it) };
   }
   const floor = (v) => (v >= 10 ? Math.floor(v) : Math.floor(v * 10) / 10);
@@ -312,10 +322,33 @@
     if (few(first)) return { level: 'look', head: about(a, rates), text: `Only ${first.total} for sale as good in everything, so this is a guess.${b ? ` Items with just its best lines ask about ${money(b.mid, rates)}.` : ''}` };
     return { level: 'list', head: `List it for ${money(a.low, rates)}`, text: `${count(first)} at least as good in everything ask from ${money(a.low, rates)}, about ${money(a.mid, rates)} in the middle of the cheapest ten.${b && b.mid < a.low ? ` With just its best lines: about ${money(b.mid, rates)}.` : ''}` };
   }
+  // the lines as the player ticked them (set: [{ on, v }], beside p.rows) against the app's own pick: looser (an own line off, or asked for
+  // less), over (asked for more than the item has), extra (one more line), or none of these
+  function compare(rows, set) {
+    const o = { ticked: 0, loose: false, over: false, extra: false };
+    rows.forEach((r, k) => {
+      const s = set[k]; if (!s.on) { if (r.on) o.loose = true; return; }
+      o.ticked++; if (!r.on) o.extra = true; if (!r.way) return;
+      const sign = r.way === 'least' ? 1 : -1, base = r.on ? r.v : null;
+      if (base != null && (s.v - base) * sign < 0) o.loose = true;
+      if ((s.v - r.n) * sign > 1e-6) o.over = true; else if (base != null && (s.v - base) * sign > 0) o.extra = true;
+    });
+    return o;
+  }
+  // ... and what that search found -> { level, head, text }; said: the app's own price before it
+  function picked(r, c, said) {
+    const g = group(r.listings), rates = r.rates, lines = c.ticked === 1 ? 'the line you ticked' : `the ${c.ticked} lines you ticked`, like = c.ticked ? `with ${lines}` : 'of any kind';
+    if (!g && r.total) return { level: 'look', head: 'No price found', text: `${count(r)} ${like}, but what they ask cannot be counted in Exalted Orbs right now.` };
+    if (!g) return { level: 'look', head: 'None for sale', text: c.ticked ? `Nothing for sale has ${lines}. Untick one, or lower a number.` : 'Nobody is selling one now.' };
+    const few = r.total < 5, text = few ? `Only ${r.total} for sale ${like}, so this is a guess.` : `${count(r)} ${like}, from ${money(g.low, rates)}, about ${money(g.mid, rates)} in the middle of the cheapest ten.`, own = said ? ` With the app's own pick: ${said}.` : '';
+    if (c.over) return { level: 'look', head: `One like that: ${money(g.low, rates)}`, text: `You ask for more than yours has. ${text}${own}` };
+    if (c.loose) return { level: 'look', head: c.ticked ? `With only these lines: ${money(g.low, rates)}` : `Any one of them: ${money(g.low, rates)}`, text: `Yours has more than this. ${text}${own}` };
+    return { level: few ? 'look' : 'list', head: few ? about(g, rates) : `List it for ${money(g.low, rates)}`, text: text + own };
+  }
   // two or three for sale and far apart: which of them is the odd one cannot be told
   const about = (a, rates) => (a.top > 3 * a.low ? `Between ${money(a.low, rates)} and ${money(a.top, rates)}` : `About ${money(a.low, rates)}`);
   const odd = (r) => ({ level: 'look', head: 'No price found', text: `${count(r)} as good in everything, but what they ask cannot be counted in Exalted Orbs right now.` });
   const count = (r) => `${r.total >= 10000 ? 'Over 10,000' : r.total.toLocaleString('en')} for sale`;
 
-  return { plain, read, plan, group, money, again, next, rolls, verdict };
+  return { plain, read, plan, group, money, again, next, rolls, verdict, compare, picked };
 });

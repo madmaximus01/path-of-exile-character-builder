@@ -1,6 +1,6 @@
 # Path of Exile Character Builder
 
-A free desktop app for **Path of Exile 2** (patch 1.0) on Windows 64-bit. Builds, passive tree, your own character, gear, crafting, endgame maps, loot filter, prices and an in-game overlay, all in one place.
+A free desktop app for **Path of Exile 2** (patch 1.0.1, up to Hotfix 9) on Windows 64-bit. Builds, passive tree, your own character, gear, crafting, endgame maps, loot filter and an in-game price check, all in one place.
 
 ![The passive tree with a Titan build on it](passive-tree.png)
 
@@ -38,7 +38,7 @@ Click a feature to see its picture.
 ### Your own character
 | Feature | What you get |
 |---|---|
-| [**Character sync**](#character-sync) | Sync your character and see its passive tree, skills and gear in the app |
+| [**Character sync**](#character-sync) | One button syncs your passive tree, jewels, skills and gear, and opens the Build check |
 | [**Check against the builds**](#check-against-the-builds) | The build closest to yours, how much of it you have, and what to take next |
 
 ### Items, crafting and prices
@@ -46,27 +46,26 @@ Click a feature to see its picture.
 |---|---|
 | [**Items**](#items) | Over 3,300 items, gems, runes and currencies: what they do, where to find them and which builds use them |
 | [**Crafting**](#crafting) | Pick a base and the lines you want: the cheapest way it finds to craft it, with the odds and the cost |
-| [**Price check**](#price-check) | Copy an item in the game and see what similar ones are listed for |
+| [**In-game price check**](#in-game-price-check) | Copy an item in the game, press one key, and see over the game what similar ones are listed for. Untick lines or change their numbers and search again |
 
 ### Playing
 | Feature | What you get |
 |---|---|
-| [**In-game overlay**](#in-game-overlay) | Your build's current step over the game, and what your character is still missing |
 | [**Loot filter**](#loot-filter) | Seven levels of strictness, your own colours and sounds, or one made for your build. Saves straight into the game |
 | [**Endgame Maps**](#endgame-maps) | Abyss, Breach, Ritual, Expedition, Delirium, Atziri's Temple, the Citadels, tablets, Atlas points, the big bosses and where their keys come from |
 | [**Current Season**](#current-season) | The league's faction war, live, with a map of every castle |
 
-## Overlay keys
+## Price check keys
 
 | Keys | What they do |
 |---|---|
-| **Ctrl+Shift+F9** | Show or hide the overlay |
+| **Ctrl+C**, then **Ctrl+Shift+F11** | Price the item under your mouse. The same key again closes it |
+| **Ctrl+Shift+F9** | Show or hide the price window |
 | **Ctrl+Shift+F10** | Lock it, or unlock it to move it |
 | **Ctrl+Shift+F7** | Make it small, and big again |
-| **Ctrl+C**, then **Ctrl+Shift+F11** | Price the item under your mouse |
 | **Ctrl+Shift+Up** or **Ctrl+Shift+Down** | Scroll it |
 
-Keep the app open while you play, and set the game to **Windowed Fullscreen**, or the overlay cannot show.
+Keep the app open while you play, and set the game to **Windowed Fullscreen**, or the price window cannot show.
 
 ## Good to know
 
@@ -77,7 +76,7 @@ Keep the app open while you play, and set the game to **Windowed Fullscreen**, o
 ## See each feature
 
 ### Build library
-Choosing a Titan build and reading how it works.
+Click a build and it opens: a Titan build and how it works.
 
 ![Choosing a Titan build and reading how it works](build-library.png)
 
@@ -110,7 +109,7 @@ The numbers of a build.
 Goes over the whole build and says what is good and what to fix:
 
 - **Passives** that do nothing for your skills, and ones builds like yours take
-- **Skills**: supports that do not fit, or that cost you damage
+- **Skills**: supports that do not fit, or that cost you damage for nothing. One that gives your build something else says what
 - **Gear and defences**: resistances below 75%, and what is missing
 - **Monsters and bosses**: how fast they die, and how many of their hits you survive
 
@@ -163,15 +162,10 @@ The lines you want, and the cheapest way to get them.
 
 ![The lines you want, and the cheapest way to get them](crafting.png)
 
-### Price check
-What similar rings are listed for.
+### In-game price check
+A price at once, and every line of the item to tick, untick or change.
 
 ![What similar rings are listed for](price-check.png)
-
-### In-game overlay
-How much of the build your character has, and what is next.
-
-![How much of the build your character has, and what is next](overlay.png)
 
 ### Loot filter
 Choose what shows on the ground.

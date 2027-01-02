@@ -151,7 +151,7 @@ export function initBuildBox(ctx, box) {
     $('.bbCards', box).innerHTML = `<div class="bbListHead"><span>${head}</span>${cur ? '<button class="bbNone" data-none="1" title="Take the build off the tree">No build</button>' : ''}</div>`
       + (list.length ? list.map((b) => {
         const art = hoverArt(b.main);
-        return `<div class="bbCard${b.slug === cur ? ' cur' : ''}" role="button" tabindex="0" data-slug="${esc(b.slug)}" title="${esc((!b.plain && b.guideName) || b.name)}">${art ? `<img class="bbArt" src="${art}" alt="" loading="lazy">` : ''}
+        return `<div class="bbCard${b.slug === cur ? ' cur' : ''}" role="button" tabindex="0" data-slug="${esc(b.slug)}" title="${esc((!b.plain && b.guideName) || b.name)}${b.slug === cur ? ': click to close or open its details' : ''}">${art ? `<img class="bbArt" src="${art}" alt="" loading="lazy">` : ''}
           ${gemIcon(b.main, 40)}<span class="bbText"><span class="bbName">${esc(b.name)}</span>
           <span class="bbMeta">${kindTag(b)}${esc(b.style || '')}${B.hits || !a ? ' &middot; ' + esc(b.ascendancy) : ''} &middot; ${(b.stages || []).length} stage${(b.stages || []).length === 1 ? '' : 's'}${rank(b) === 1 ? ` &middot; uses ${esc(B.hits.get(b.slug).uses)}` : ''}${b.slug === cur ? ' &middot; <b>picked</b>' : ''}</span></span>${starsOf(b)}
           <span class="bbBlurb">${esc(b.blurb || (b.main ? `Built around ${b.main}.` : ''))}${b.blurb ? '' : ' <i>Imported.</i>'}</span></div>`;

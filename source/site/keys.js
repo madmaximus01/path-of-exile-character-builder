@@ -7,7 +7,7 @@ const PRESS = ['#skillList .sk', '#genPanel .gnChip', '#filterPanel [data-m]', '
   '#cats .cat', '#rar span', '#list .it', '#baseList [data-n]', 'tr.pick', '#nav .sec', '#tabs [data-t]', '#body b[data-kind]', '#body .tier[data-id]', '#body .tier [data-act]', '#body .drop', '#edit .chip', '#menuPop [data-to]',
   '#lists tr[data-i]', '#detail .nb[data-i]:not([data-i=""])'].join(',');
 // a window: what closes it, what opens it. (Character is not one: it stays; Skills and Gemcutting close themselves, skills.js)
-const WINDOWS = { skillList: ['.bpClose', '#skillOpen'], buildPanel: ['.bpClose', '#planInfo'], genPanel: ['.bpClose', '#genOpen'], advPanel: ['.bpClose', '#advOpen'], lfMenu: ['#lfClose', '#planFilter'], calcPanel: ['#calcBtn', '.statsBtn'], cmpPanel: ['.bpClose', ''],
+const WINDOWS = { skillList: ['.bpClose', '#skillOpen'], buildPanel: ['.bpClose', '.bbCard.cur'], genPanel: ['.bpClose', '#genOpen'], advPanel: ['.bpClose', '#advOpen'], lfMenu: ['#lfClose', '#planFilter'], calcPanel: ['#calcBtn', '.statsBtn'], cmpPanel: ['.bpClose', ''],
   filterPanel: ['#filterBtn', '#filterBtn'], savesPanel: ['#savesBtn', '#savesBtn'], totalsPanel: ['#totalsBtn', '#totalsBtn'], importPanel: ['#imClose, #exClose', '#importBtn'], skWin: ['', '#skillOpen'], gcWin: ['', '#skillOpen'] };
 const $ = (s, o = document) => o.querySelector(s);
 const open = [];                        // the windows open now, the last one on top: { id, from }

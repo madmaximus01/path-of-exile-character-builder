@@ -43,19 +43,24 @@
   }
   // supports the build deals more damage without, and that give nothing else the calculator can see: with the settings as they are
   // and with every condition ticked. [{skill, support, loss: percent more damage without it}]
-  async function costly(req) {
+  // reason(row): support_why.js. One with a reason needs no second look with every condition ticked (2 Jan 2027: it took as long again)
+  async function costly(req, reason) {
     // (31 Dec 2026: only the ones that cost are worked out in full, and only those again: 25 seconds became about 2)
     const out = await ask(req, 'cost'), bad = rows(out._supports).filter((r) => r.gives != null && r.gives < -0.5 && !r.effects.some((x) => x[0] !== 'bad'));
     if (!bad.length) return [];
+    const lost = (r) => 100 / (1 + r.gives / 100) - 100, one = (r, loss) => ({ skill: r.skill, support: r.support, group: r.group, loss });
+    if (reason && bad.every(reason)) return bad.map((r) => one(r, lost(r)));
     const all = rows((await ask({ ...req, config: ticked(out._options, req.config) }, 'again:' + bad.map((r) => r.at).join(',')))._supports), of = (r) => all.find((x) => x.group === r.group && x.support === r.support);
-    return bad.filter((r) => { const x = of(r); return x && x.gives != null && x.gives < -0.5; }).map((r) => ({ skill: r.skill, support: r.support, loss: Math.min(100 / (1 + r.gives / 100) - 100, 100 / (1 + of(r).gives / 100) - 100) }));
+    return bad.filter((r) => { const x = of(r); return x && x.gives != null && x.gives < -0.5; }).map((r) => one(r, Math.min(lost(r), lost(of(r)))));
   }
   const dmg = (g) => (g == null ? '-' : Math.abs(g) < 0.05 ? '0%' : `${g > 0 ? '+' : ''}${g.toFixed(1)}%`);
-  function table(list) {
+  // reason(row): what else its text says it gives (support_why.js), for the ones the calculator sees nothing in or that cost damage
+  function table(list, reason) {
     let h = '', skill = null;
     for (const r of rows(list)) {
       if (r.group !== skill) { h += `<tr><th colspan="3">${esc(r.skill)}</th></tr>`; skill = r.group; }
-      const e = r.effects.map(([k, t]) => `<span class="${k ? `sw${k}` : ''}">${esc(t)}</span>`).join('; ');
+      const more = reason && (r.gives == null || r.gives < 0.05) ? reason(r) : '';
+      const e = [r.effects.map(([k, t]) => `<span class="${k ? `sw${k}` : ''}">${esc(t)}</span>`).join('; '), more && `<small>${esc(more)}</small>`].filter(Boolean).join('<br>');
       h += `<tr><td>${esc(r.support)}</td><td class="v ${r.gives > 0.05 ? 'swgood' : r.gives < -0.05 ? 'swbad' : ''}">${dmg(r.gives)}</td><td>${e || (r.gives == null || Math.abs(r.gives) < 0.05 ? '<small>nothing the calculator can count: see its text</small>' : '')}</td></tr>`;
     }
     return h ? `<table class="swT"><tr><th>Support</th><th>Damage</th><th>Also</th></tr>${h}</table>` : '';

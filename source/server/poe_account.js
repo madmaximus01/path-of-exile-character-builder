@@ -48,7 +48,7 @@ const write = (tok) => {
   try { fs.rmSync(tmp, { force: true }); } catch { /* the next write takes it */ }
 };
 let signIns = 0;                                  // goes up at each sign-in and sign-out, not when a sign-in is renewed (status: since)
-const reset = () => { signIns++; held = null; try { fs.unlinkSync(STORE); } catch (e) { if (e.code !== 'ENOENT') held = {}; } kept.clear(); };
+const reset = () => { signIns++; held = null; try { fs.unlinkSync(STORE); } catch (e) { if (e.code !== 'ENOENT') held = {}; } };
 const now = () => Date.now() / 1000;
 
 async function postForm(url, fields) {
@@ -60,7 +60,6 @@ async function postForm(url, fields) {
 }
 function keep(a) {
   if (!a || !a.access_token) throw new Error('no sign-in in the answer');
-  if (a.refresh_token !== read().refresh) kept.clear();
   const tok = { access: a.access_token, refresh: a.refresh_token, expiry: Math.floor(now()) + (+a.expires_in || 0) };
   write(tok); return tok;
 }
@@ -223,7 +222,7 @@ async function importCharacter(name, noSwap) {
   let c;
   try { c = theCharacter(body); } catch { return { ok: false, error: 'Error processing character data, try again later.' }; }
   // (handed back to be done outside the line of questions: while the calculator was stuck on it, for four minutes at most, the sign-in's
-  // status, the list and the overlay's character waited too; 28 Dec 2026)
+  // status, and the list waited too; 28 Dec 2026)
   // ("Ignore weapon swap" with the only weapon in set 2 or 3 left the character with no weapon at all, and an eighth of its damage; 28 Dec 2026)
   const worn = listOf(c.equipment).map((e) => String(e.inventoryId || '')), onlySwap = !!noSwap && !worn.some((x) => /^(Weapon|Offhand)$/.test(x)) && worn.some((x) => /^(Weapon|Offhand)[23]$/.test(x));
   return async () => {
@@ -231,48 +230,6 @@ async function importCharacter(name, noSwap) {
     if (!r || !r.ok) return { ok: false, error: 'The calculator could not turn the character into a build: ' + String((r && r.error) || 'no answer').slice(0, 400) };
     return { ok: true, xml: r.xml, left: r.left || [], ...(onlySwap ? { onlySwap } : {}), character: pick(c, ['name', 'class', 'level', 'league']) };
   };
-}
-
-const kept = new Map();
-async function keptFor(key, fresh, ask) {
-  const k = kept.get(key), age = k ? Math.abs(Date.now() - k.at) : Infinity;      // (a clock set back: not younger than new)
-  if (k && age < (fresh ? 10000 : 60000)) return k.r;
-  const r = await ask();
-  if (r && r.ok) kept.set(key, { at: Date.now(), r });
-  return r;
-}
-const gemName = (it) => String(it.typeLine || it.baseType || '').replace(/ Support$/, '').trim();
-// the gem's own level, as the guides give it: with + levels on the gear, "Level" is the total and the next property says
-// "19 Levels from Gem" (the calculator's ImportTab.lua, ImportItemsAndSkills)
-function gemLevel(it) {
-  const ps = listOf(it.properties), i = ps.findIndex((x) => x.name === 'Level'), p = ps[i], q = i >= 0 ? ps[i + 1] : null;
-  const said = (x) => String((x && x.values && x.values[0] && x.values[0][0]) || ''), own = /(\d+) Levels? from Gem/.exec(said(q));
-  // (and what a corruption gave or took: a level 21 gem was shown as 20, 27 Dec 2026)
-  if (own) return +own[1] + +((/([+-]?\d+) Levels? from Corruption/.exec(said(ps[i + 2])) || [])[1] || 0);
-  const n = parseInt(String((p && p.values && p.values[0] && p.values[0][0]) || ''), 10);
-  return Number.isFinite(n) ? n : null;
-}
-function summarise(c) {
-  const pas = c.passives || {}, spec = pas.specialisations || {};
-  return {
-    name: c.name, class: c.class, level: c.level, league: c.league || null,
-    hashes: pas.hashes || [], sets: { set1: spec.set1 || [], set2: spec.set2 || [], set3: spec.set3 || [] },
-    skills: listOf(c.skills).map((s) => ({ name: gemName(s), level: gemLevel(s), supports: listOf(s.socketedItems).map(gemName).filter(Boolean) })),
-    gear: listOf(c.equipment).map((e) => ({ slot: e.inventoryId || '', name: e.name || '', base: e.baseType || e.typeLine || '',
-      unique: e.frameType === 3 || e.rarity === 'Unique' })),
-  };
-}
-async function characterNow(name, fresh) {
-  if (!name) return { ok: false, error: 'No character chosen' };
-  return keptFor('c:' + name, fresh, async () => {
-    if (standIn && standInOut) return fail({ error: NO_AUTH });
-    if (standIn) return standIn.character.name === name ? { ok: true, character: summarise(standIn.character), at: new Date().toISOString() } : { ok: false, code: 404, error: 'No such character on the account.' };
-    const { body, err } = await get('character-request-limit-poe2', `/character/${REALM}/${encodeURIComponent(name)}`);
-    if (err) return fail(err);
-    if (body.trim() === 'false') return { ok: false, error: 'Failed to retrieve character data, try again.' };
-    try { return { ok: true, character: summarise(theCharacter(body)), at: new Date().toISOString() }; }
-    catch { return { ok: false, error: 'Error processing character data, try again later.' }; }
-  });
 }
 
 // one request at a time, like the Python server's lock
@@ -285,8 +242,7 @@ function handle(url, method) {
     if (standIn && method === 'POST' && (what === 'login' || what === 'logout')) { standInOut = what === 'logout'; return { ok: true, url: '' }; }
     if (what === 'login' && method === 'POST') return startLogin();
     if (what === 'logout' && method === 'POST') { reset(); Object.assign(login, { state: 'idle', error: '', url: '' }); return { ok: true }; }
-    if (what === 'characters') return url.searchParams.has('kept') ? keptFor('list', url.searchParams.get('fresh') === '1', characters) : characters();
-    if (what === 'character') return characterNow(url.searchParams.get('name') || '', url.searchParams.get('fresh') === '1');
+    if (what === 'characters') return characters();
     if (what === 'import') return importCharacter(url.searchParams.get('name') || '', url.searchParams.get('noSwap') === '1');
     return { ok: false, error: 'no such request' };
   };
@@ -295,4 +251,4 @@ function handle(url, method) {
   return p.then((r) => (typeof r === 'function' ? r() : r)).catch(told);
 }
 
-module.exports = { init, handle, summarise };
+module.exports = { init, handle };

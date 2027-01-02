@@ -243,7 +243,7 @@ export async function initExtras(ctx) {
     const C = S.calc && S.calc.C; if (!C) return '';
     const order = S.calc.SLOTS || [], at = (s) => (order.indexOf(s) < 0 ? 99 : order.indexOf(s));
     const list = C.mine.map((g, i) => ({ g, i })).sort((a, b) => at(a.g.slot) - at(b.g.slot));
-    if (!list.length) return `<h4>Gear</h4><div class="src">No gear yet: ${gg.mode === 'SELECTCHAR' || Object.keys(ggKeptAll()).length ? 'import <b>Items and Skills</b> or <b>Both</b> above' : gg.available ? 'link your account above and import a character' : 'load a build with gear'}, or paste items copied in the game into Build Stats, under Your own gear.</div>`;
+    if (!list.length) return `<h4>Gear</h4><div class="src">No gear yet: ${gg.mode === 'SELECTCHAR' || Object.keys(ggKeptAll()).length ? 'press <b>Refresh my character</b> or <b>Load</b> above' : gg.available ? 'link your account above and import a character' : 'load a build with gear'}, or paste items copied in the game into Build Stats, under Your own gear.</div>`;
     const use = C.gearFrom === 'mine';
     return `<h4>Gear <small>(${list.length} item${list.length === 1 ? '' : 's'})</small></h4>
       <div class="src">${use ? '<span class="adok">Build Stats works out the numbers with this gear.</span>'
@@ -367,12 +367,13 @@ export async function initExtras(ctx) {
     if (!gg.kept || !all[gg.kept]) gg.kept = names[0];
     const k = all[gg.kept];
     return `<div class="acctBox"><h5>Grabbed builds <small>(kept on this PC)</small></h5>
-      <div class="src">Load one straight from here, with no sync. <b>Update</b> grabs it fresh from your account.</div>
+      <div class="src">Load one straight from here, with no sync: its tree, items and skills, and its Build check opens.</div>
       <div class="saveNew"><select id="ggkPick" title="The characters kept on this PC">${names.map((n) => `<option value="${esc(n)}"${n === gg.kept ? ' selected' : ''}>${esc(n)} &mdash; ${esc(all[n].asc || '?')} lvl ${esc(all[n].level || '?')}</option>`).join('')}</select></div>
       <div class="src">${k.league ? esc(k.league) + ' &middot; ' : ''}grabbed ${ggWhen(k.when)}</div>
-      <div class="acctLab">Load</div><div class="saveNew acctGo"><button data-a="ggkTree" title="Put its passive tree on the tree">Tree</button><button data-a="ggkItems" title="Its skills into the Skills list, its equipment as your own gear">Items and Skills</button><button data-a="ggkAll">Both</button>
-        <button data-a="ggkCheck" title="The Build check on this character, in a window on the right; nothing is loaded and your tree is not touched">Build check</button>
-        <button data-a="ggkUpdate" title="${signed ? 'Grab it again from your account' : 'Sign in above to update it'}"${signed ? '' : ' disabled'}>Update</button><button data-a="ggkDel" title="Forget this kept copy">&#10005;</button></div>${pickHtml(k)}</div>`;
+      <div class="saveNew acctGo"><button data-a="ggkAll" title="Its passive tree, jewels, items and skills onto the page, and its Build check opens">Load</button><button data-a="ggkDel" class="ggDel" title="Forget this kept copy">&#10005;</button></div>
+      <details class="ggPart"><summary>Only a part of it</summary><div class="saveNew acctGo"><button data-a="ggkTree" title="Put its passive tree on the tree">Tree</button><button data-a="ggkItems" title="Its skills into the Skills list, its equipment as your own gear">Items and Skills</button>
+        <button data-a="ggkCheck" title="The Build check on this character, in a window on the right; nothing is loaded and your tree is not touched">Build check only</button>
+        <button data-a="ggkUpdate" title="${signed ? 'Grab it again from your account and keep it here; nothing is put on the page' : 'Sign in above to update it'}"${signed ? '' : ' disabled'}>Update the copy</button></div></details>${pickHtml(k)}</div>`;
   }
   // the league and character to show first: last time's, or its Standard when that league has ended (FindMatchingStandardLeague)
   function ggDefaults() {
@@ -405,11 +406,14 @@ export async function initExtras(ctx) {
       const shown = gg.list.filter((c) => !gg.league || c.league === gg.league).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
       body = `<div class="src">Choose character to import data from:</div>
       <div class="saveNew"><span class="ggLab">League:</span><select id="ggLeague">${leagues.map((l) => `<option${l === gg.league ? ' selected' : ''}>${esc(l)}</option>`).join('')}<option value=""${gg.league ? '' : ' selected'}>All</option></select>
-        <button data-a="ggStart" title="Ask GGG for the list again"${gg.busy ? ' disabled' : ''}>Refresh</button></div>
+        </div>
       <div class="saveNew"><select id="ggPick"${gg.busy ? ' disabled' : ''}>${shown.map((c) => `<option value="${esc(c.name)}"${c.name === gg.pick ? ' selected' : ''}>${esc(c.name)} &mdash; ${esc(ascName(c.class))} lvl ${c.level || 0}${gg.league ? '' : ' in ' + esc(c.league || '?')}</option>`).join('')}</select></div>
-      <div class="acctLab">Import</div><div class="saveNew acctGo"><button data-a="ggTree" title="The passive tree with weapon sets and attribute choices, ascendancy and level"${gg.busy ? ' disabled' : ''}>Passive Tree and Jewels</button>
-        <button data-a="ggItems" title="Skills and supports into the Skills list, the equipment as your own gear in Build Stats"${gg.busy ? ' disabled' : ''}>Items and Skills</button><button data-a="ggAll"${gg.busy ? ' disabled' : ''}>Both</button>
-        <button data-a="ggCheck" title="Import it (tree, skills and gear) and run the Build check on it, in a window on the right"${gg.busy ? ' disabled' : ''}>Build check</button></div>
+      <button data-a="ggAll" class="linkBig" title="Reads this character from your account: passive tree, jewels, items and skills. Puts them on the page and opens its Build check"${gg.busy ? ' disabled' : ''}>Refresh my character</button>
+      <div class="src">Passive tree, jewels, items and skills in one go. Its Build check opens by itself. <b>Undo</b> brings back the tree that was on screen.</div>
+      <details class="ggPart"><summary>Only a part of it</summary><div class="saveNew acctGo"><button data-a="ggTree" title="The passive tree with weapon sets and attribute choices, ascendancy and level"${gg.busy ? ' disabled' : ''}>Passive Tree and Jewels</button>
+        <button data-a="ggItems" title="Skills and supports into the Skills list, the equipment as your own gear in Build Stats"${gg.busy ? ' disabled' : ''}>Items and Skills</button>
+        <button data-a="ggCheck" title="The Build check on it, in a window on the right; nothing is put on the page"${gg.busy ? ' disabled' : ''}>Build check only</button>
+        <button data-a="ggStart" title="Ask for the list of characters again: a new one, or one that changed league"${gg.busy ? ' disabled' : ''}>List of characters</button></div></details>
       <label class="acctOpt"><input type="checkbox" id="ggSwap"${ggLast().noSwap ? ' checked' : ''}> Ignore weapon swap</label>
       <label class="acctOpt"><input type="checkbox" id="ggKeep"${ggLast().keep === false ? '' : ' checked'}> Keep it as a save under the character</label>`;
     }
@@ -438,7 +442,7 @@ export async function initExtras(ctx) {
       if (r.login && r.login.state === 'waiting') { ggWait(); return; }
       if (r.authed) { if (!gg.mode || gg.mode === 'AUTHENTICATION' || gg.mode === 'LOGGINGIN') {
         const kept = ggRead(GG_LIST), list = ggRows(kept.list);              // the list kept from last time: no sync
-        if (list.length) { gg.list = list; gg.mode = 'SELECTCHAR'; ggDefaults(); gg.status = `<span class="adok">Authenticated</span>, character list from ${ggWhen(kept.when)} (Refresh asks GGG again)`; }
+        if (list.length) { gg.list = list; gg.mode = 'SELECTCHAR'; ggDefaults(); gg.status = `<span class="adok">Authenticated</span>, character list from ${ggWhen(kept.when)} (Refresh asks for it again)`; }
         else { gg.mode = 'GETACCOUNTNAME'; gg.status = '<span class="adok">Authenticated</span>'; } } }
       else { gg.mode = 'AUTHENTICATION'; gg.status = '<span class="adwarn">Not authenticated</span>'; }
     } catch { if (gg.mode === null) gg.available = false; }      // (one answer missed later on is no copy without a sign-in: it said so until the page was opened again, 27 Dec 2026)
@@ -486,17 +490,23 @@ export async function initExtras(ctx) {
     const noSwap = !!($('#ggSwap') && $('#ggSwap').checked), keep = !!($('#ggKeep') && $('#ggKeep').checked);
     try { localStorage.setItem(GG_LAST, JSON.stringify({ league: gg.league, name, noSwap, keep })); } catch { /* storage full: only the last pick is not kept */ }
     gg.pick = name;
-    if (!check && what !== 'items' && S.model.alloc.size && !confirm(`Importing the passive tree will overwrite your current tree (Undo brings it back). Import ${name}?`)) return;
+    // (the one button asks for the list as well, or a new character or league never showed; not again within a minute)
+    if (what === 'all' && !check && Date.now() - +new Date(ggRead(GG_LIST).when || 0) > 60000) {
+      await ggList(); if (gg.mode !== 'SELECTCHAR') return;
+      if (!gg.list.some((c) => c.name === name)) { gg.status = `<span class="adwarn">${esc(name)} is no longer in your list of characters.</span> Pick another one.`; ggPaint(); return; }
+      gg.pick = name; ggPaint();
+    }
+    if (!check && what === 'tree' && S.model.alloc.size && !confirm(`Importing the passive tree will overwrite your current tree (Undo brings it back). Import ${name}?`)) return;
     gg.busy = true; gg.status = 'Retrieving character data...'; ggPaint();
-    let got = null;
+    let got = null, all = null;
     try {
       const k = await ggGrab(name, noSwap); if (!k) return;
       if (!k.lost) gg.kept = name;      // ("kept below", and another character's quest rewards stood there to be picked, 28 Dec 2026)
       if (check) { got = k; gg.status = `<span class="adok">${esc(name)} grabbed${ggKept(k, ' and kept below')}</span> (not loaded: the Build check reads it on its own)${ggLeft(k)}`; }
-      else if (applyEng(k.xml, name, { what, keep, noSwap: k.noSwap, asc: k.asc, picks: k.picks })) gg.status = `<span class="adok">${what === 'items' ? 'Items and skills' : what === 'tree' ? 'Passive tree and jewels' : 'Passive tree, items and skills'} successfully imported${ggKept(k, ', and kept below')}.</span>${ggLeft(k)}`;
+      else if (applyEng(k.xml, name, { what, keep, noSwap: k.noSwap, asc: k.asc, picks: k.picks })) gg.status = `<span class="adok">${what === 'items' ? 'Items and skills' : what === 'tree' ? 'Passive tree and jewels' : 'Passive tree, items and skills'} successfully imported${ggKept(k, ', and kept below')}.</span>${ggLeft(k)}`, all = what === 'all' ? k : null;
     } catch (e) { gg.status = `<span class="adbad">Error importing character data, try again (${esc(e.message)})</span>`; }
     finally { gg.busy = false; ggPaint(); }
-    if (got) charCheck(name, got);
+    if (got || all) charCheck(name, got || all);
   }
   // what of a character the calculator could not read, so it is not in the build (a new league's items and gems)
   const ggLeft = (k) => (k && (k.left || []).length ? `<br><span class="adbad">Left out, because the calculator cannot read ${k.left.length === 1 ? 'it' : 'them'}:</span> ${k.left.map(esc).join('; ')}` : '');
@@ -530,10 +540,11 @@ export async function initExtras(ctx) {
     }
     if (a === 'ggkCheck') { charCheck(name, k); return; }
     const what = { ggkTree: 'tree', ggkItems: 'items', ggkAll: 'all' }[a]; if (!what) return;
-    if (what !== 'items' && S.model.alloc.size && !confirm(`Put ${name}'s passive tree on the tree? The tree on screen is replaced (Undo brings it back).`)) return;
+    if (what === 'tree' && S.model.alloc.size && !confirm(`Put ${name}'s passive tree on the tree? The tree on screen is replaced (Undo brings it back).`)) return;
     const keep = !!($('#ggKeep') ? $('#ggKeep').checked : ggLast().keep !== false);
     if (applyEng(k.xml, name, { what, keep, noSwap: k.noSwap, asc: k.asc, picks: k.picks })) {
       gg.status = `<span class="adok">${esc(name)} loaded from the copy grabbed ${ggWhen(k.when)}</span>${ggLeft(k)}`; ggPaint();
+      if (what === 'all') charCheck(name, k);
     }
   }
   let lastCheck = null, cmpRun = 0;

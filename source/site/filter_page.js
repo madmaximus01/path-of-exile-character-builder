@@ -364,7 +364,8 @@ function row(T) {
   const st = state(T.r);
   const shd = T.buttons ? `<span class="shd">${['S', 'H', 'D'].filter((x) => T.buttons.includes(x)).map((x) => `<b class="${x}${st === x ? ' on' : ''}" data-act="${x}" title="${{ S: 'Show', H: 'Hide', D: 'Switch the rule off (items fall to the rules below)' }[x]}">${x}</b>`).join('')}</span>` : '';
   let small = T.kind === 'tier' ? T.t.name : 'your own rule';
-  if (T.tierlist) { const l = T.list(); small = l.length ? `${l.length} item${l.length === 1 ? '' : 's'}: ${l.slice(0, 6).join(', ')}${l.length > 6 ? '...' : ''}` : 'no items yet: add some (it stays out of the filter until then)'; }
+  if (T.tierlist) { let l = T.list(); const q = S.q.toLowerCase(), hit = (n) => n.toLowerCase().includes(q); if (q) l = [...l.filter(hit), ...l.filter((n) => !hit(n))];      // (searched for: the item itself first, not hidden behind "...")
+    small = l.length ? `${l.length} item${l.length === 1 ? '' : 's'}: ${l.slice(0, 6).join(', ')}${l.length > 6 ? '...' : ''}` : 'no items yet: add some (it stays out of the filter until then)'; }
   if (T.kind === 'custom' && T.m.needsClass && !(T.tierlist && T.list().length)) small = ruleReady(T.m, LF) ? 'your own rule' : 'nothing ticked yet: it stays out of the filter until then';
   if (T.kind === 'group') small = `${T.count} rule${T.count > 1 ? 's' : ''}`;
   return `<div class="tier${S.curId === T.id ? ' on' : ''}" data-id="${esc(T.id)}">${shd}${label(T.r, sample(T))}`

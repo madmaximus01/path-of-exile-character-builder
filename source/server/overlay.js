@@ -49,6 +49,7 @@ function setLocked(locked) {
   if (!win) return;
   win.setIgnoreMouseEvents(cfg.locked);               // locked: every click goes to the game under it
   win.setFocusable(!cfg.locked);
+  lockPage();
   win.setSkipTaskbar(true);                           // (made focusable again, Windows would give it a taskbar button)
 }
 // only the title bar on screen, at the same place and width; cfg.bounds stays the whole overlay's
@@ -77,6 +78,8 @@ function whole(b) {
 }
 let pageUp = false;                                  // (asked of a page still loading, an older answer could come after a newer one)
 function smallPage() { if (win && pageUp) win.webContents.executeJavaScript(`document.body.classList.toggle('small', ${!!cfg.small}); window.overlaySmall && window.overlaySmall()`).catch(() => {}); }
+// (its page hides its buttons while clicks go through it)
+function lockPage() { if (win && pageUp) win.webContents.executeJavaScript(`document.body.classList.toggle('locked', ${!!cfg.locked})`).catch(() => {}); }
 const keep = () => { const b = win.getBounds(); cfg.bounds = cfg.small && cfg.bounds ? { ...cfg.bounds, x: b.x, y: b.y, width: b.width } : b; save(); };
 function make() {
   win = new E.BrowserWindow({ ...placed(cfg.bounds), transparent: true, frame: false, resizable: true, minimizable: false, maximizable: false,
@@ -95,7 +98,7 @@ function make() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.loadURL('app://poe2/overlay.html');
   setLocked(cfg.locked);
-  pageUp = false; win.webContents.on('did-finish-load', () => { pageUp = true; smallPage(); });   // (its page opened again after its process stopped: small then too)
+  pageUp = false; win.webContents.on('did-finish-load', () => { pageUp = true; smallPage(); lockPage(); });   // (its page opened again after its process stopped: small then too)
   if (cfg.small) setSmall(true);
   // shown without taking the keyboard from the game (or not at all: hidden again before its page was ready, it came up all the same)
   if (!QUIET) { coming = true; win.once('ready-to-show', () => { coming = false; if (win && cfg.shown) { win.showInactive(); slide(false); } }); }
@@ -133,7 +136,7 @@ function scrollKeys(on) {
   for (const k of ['up', 'down']) { if (keysGot[k]) E.globalShortcut.unregister(KEYS[k]); delete keysGot[k]; }      // (one another program holds is not ours to let go)
 }
 function scroll(dir) { if (win && (win.isVisible() || QUIET)) win.webContents.executeJavaScript(`window.overlayScroll && window.overlayScroll(${dir < 0 ? -1 : 1})`).catch(() => {}); }
-function show() { clearTimeout(leaving); const back = leaving; leaving = null; keys(); scrollKeys(true); E.log.start(); cfg.shown = true; save(); if (!win) make(); else { const was = win.isVisible() && !back; backOnScreen(); if (!QUIET) { win.showInactive(); if (!was) slide(false); } } }
+function show() { clearTimeout(leaving); const back = leaving; leaving = null; keys(); scrollKeys(true); cfg.shown = true; save(); if (!win) make(); else { const was = win.isVisible() && !back; backOnScreen(); if (!QUIET) { win.showInactive(); if (!was) slide(false); } } }
 function hide() { onlyPrice = false; cfg.shown = false; save(); scrollKeys(false); if (!win || leaving) return; if (!sliding()) { win.hide(); return; } slide(true); leaving = setTimeout(() => { leaving = null; if (win) win.hide(); }, SLIDE); }
 // the copied item goes to the overlay's price check. The clipboard is read at this key press only.
 let smallAfter = false;                              // ... or was only its title bar: made small again
@@ -157,7 +160,7 @@ function priceClosed() { if (smallAfter) { smallAfter = false; setSmall(true); }
 function toggle() { if (onScreen()) hide(); else { onlyPrice = false; show(); } }
 function status() { return { ok: true, shown: onScreen(), made: !!win, away: !!win && !cfg.shown, locked: !!cfg.locked, small: !!cfg.small, keys: { toggle: 'Ctrl+Shift+F9', lock: 'Ctrl+Shift+F10', price: 'Ctrl+Shift+F11', small: 'Ctrl+Shift+F7', up: 'Ctrl+Shift+Up', down: 'Ctrl+Shift+Down' }, keysOn: { ...keysGot } }; }
 
-// E: { BrowserWindow, globalShortcut, clipboard, screen, log (game_log reader), icon, folder (the program's own folder) }
+// E: { BrowserWindow, globalShortcut, clipboard, screen, icon, folder (the program's own folder) }
 function init(env) {
   E = env;
   store = path.join(env.folder, 'overlay.json');
@@ -166,14 +169,9 @@ function init(env) {
   keys();
   cfg.shown = false;
 }
-// the pages' requests: game-state (the log: character, level, area), overlay-status, overlay?act=show|hide|toggle|lock|unlock|small|big|up|down
+// the pages' requests: overlay-status, overlay?act=show|hide|toggle|lock|unlock|small|big|up|down
 function handle(url, method) {
   const p = url.pathname;
-  if (p === '/game-state') {
-    const who = url.searchParams.get('char'), st = E.log.state(who);
-    if (who && st.chars[who]) Object.assign(st, { char: who, cls: st.chars[who].cls, level: st.chars[who].level, levelWhen: st.chars[who].when });
-    return { ok: true, ...st, overlay: status() };
-  }
   if (p === '/overlay-status') return status();
   if (p === '/overlay' && method === 'POST') {
     const act = url.searchParams.get('act');

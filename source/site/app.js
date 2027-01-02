@@ -106,7 +106,7 @@ async function boot() {
     // the build box on the left (build_browser.js): it sets the class and ascendancy through their hidden dropdowns
     try {
       BOX = initBuildBox({ S,
-        pickBuild: async (slug) => { await pickBuild(slug); if (matchMedia('(max-width: 760px)').matches) { $('#left').classList.remove('phOpen'); $('#phBuilds').classList.remove('on'); } },
+        pickBuild: async (slug) => { if (slug && S.plan && S.plan.b.slug === slug && !reading) showDetails(); else { await pickBuild(slug); if (slug && S.plan && S.plan.b.slug === slug && !$('#advPanel').classList.contains('show')) showDetails(true); } if (matchMedia('(max-width: 760px)').matches) { $('#left').classList.remove('phOpen'); $('#phBuilds').classList.remove('on'); } },
         setClass: (name) => { const cs = $('#class'); if (cs.value === name) return; cs.value = name; cs.onchange(); },
         setAscendancy: (id) => { const as = $('#asc'); if (as.value === id) return; as.value = id; as.onchange(); } }, $('#buildBox'));
       BOX.draw();
@@ -791,7 +791,7 @@ function buildHud() {
       p.scrollIntoView({ block: 'nearest' });
     }, 60);
   });
-  // the in-game overlay's button: only in the program (its window and the game's log are the program's)
+  // the in-game overlay's button: only in the program (its window is the program's)
   fetch('overlay-status').then((r) => (r.ok ? r.json() : null)).then((o) => {
     if (!o || !o.ok) return;
     const b = $('#ovBtn'), label = (x) => { if (x && x.ok) b.textContent = 'Overlay: ' + (x.shown ? 'on' : 'off'); };
@@ -1076,7 +1076,6 @@ async function reloadBuilds() {
   S.builds = list;
   fillBuildList();
   dispatchEvent(new Event('poe2builds'));                                                       // the Build check's copy (characters.js)
-  try { localStorage.setItem('poe2builds', String(Date.now())); } catch { /* fine */ }             // the overlay's list
 }
 async function loadBuilds() {
   S.builds = await readList() || [];
@@ -1087,7 +1086,7 @@ async function loadBuilds() {
   $('#stage').onchange = () => { closeFilterMenu(); S.plan.i = +$('#stage').value; applyPlan(); };
   $('#planAlloc').onclick = () => allocatePlan();
   // the Details panel and the loot filter menu take turns (both open run past the window's bottom)
-  $('#planInfo').onclick = () => { closeFilterMenu(); $('#skillList').classList.remove('show'); $('#genPanel').classList.remove('show'); $('#advPanel').classList.remove('show'); $('#buildPanel').classList.toggle('show'); fitBuildPanel(); };
+  // (its opener is the build's card: showDetails)
   $('#buildPanel').addEventListener('click', (e) => { if (e.target.closest('.bpClose')) $('#buildPanel').classList.remove('show'); });
   $('#skillOpen').onclick = () => { closeFilterMenu(); $('#buildPanel').classList.remove('show'); $('#genPanel').classList.remove('show'); $('#advPanel').classList.remove('show'); $('#skillList').classList.toggle('show'); fitBuildPanel(); };
   $('#skillList').addEventListener('click', (e) => { if (e.target.closest('.bpClose')) $('#skillList').classList.remove('show'); });
@@ -1142,23 +1141,18 @@ const readBuild = (slug) => fetch(`builds/${slug}.json`, { cache: 'no-store' }).
   return b;
 }).catch(() => null);
 // back: the page opened again (reopenPlan): the kept tree and skills stay as they are
+function showDetails(on) { closeFilterMenu(); for (const id of ['#skillList', '#genPanel', '#advPanel']) $(id).classList.remove('show'); $('#buildPanel').classList.toggle('show', on); fitBuildPanel(); }
 async function pickBuild(slug, stage, back) {
   const run = ++pickRun;
   S.planReady = true;
   closeFilterMenu();                     // (left open it kept the last build, and saved that one's filter: 25 Dec 2026)
   pickLabel(slug);
-  // the in-game overlay follows the build picked here (overlay.js reads it); its own older pick gives way, also while it is closed
-  // (not to the page opened again: the overlay's own pick was gone at every start of the program, 26 Dec 2026)
-  // (once it is read: one that could not be read took the overlay's build away, 27 Dec 2026)
-  const follow = () => { try { if (slug) { localStorage.setItem('poe2pickedBuild', slug); if (!back) localStorage.removeItem('poe2overlayBuild'); } else localStorage.removeItem('poe2pickedBuild'); } catch { /* fine */ } };
   reading = !!slug;
-  if (!slug) follow();
   if (!slug) { $('#build').value = ''; S.plan = null; S.treeOf = null; S.jewelsOut = null; if (S.extras) S.extras.record(); keepPlan(); if (S.exporter) S.exporter.reset(); S.planned = null; S.dirty = true; $('#planBox').classList.remove('on'); $('#buildPanel').classList.remove('show'); if (S.skills) S.skills.setBuild(null); if (BOX) BOX.drawCards(); if (S.adv) S.adv.refresh(); return; }
   const b = await readBuild(slug);
   if (run !== pickRun) return;           // another build was picked while this one was read: the last pick is the one shown
   reading = false;
   if (!b) { toast('That build could not be read'); pickLabel(S.plan ? S.plan.b.slug : ''); $('#build').value = S.plan ? S.plan.b.slug : ''; return; }
-  follow();
   S.plan = { b, i: stage ?? b.stages.length - 1 };
   $('#build').value = slug;
   $('#stage').innerHTML = b.stages.map((s, i) => `<option value="${i}">${esc(StepLevels.shown(s))}</option>`).join('');

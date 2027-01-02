@@ -17,7 +17,6 @@ const filterSave = require('./server/filter_save');
 const poeAccount = require('./server/poe_account'); // Character panel: signing in to Path of Exile (the calculator's sign-in, ported)
 const prices = require('./server/price_check');
 const season = require('./server/season');          // the Current Season page's live data
-const gameLog = require('./server/game_log');       // the game's own log: the character's level and area (for the overlay)
 const exportShare = require('./server/export_share');
 const overlay = require('./server/overlay');        // the in-game overlay window
 const savesCopy = require('./server/saves_copy');   // what the pages keep, a second time in a plain file
@@ -356,55 +355,32 @@ async function selfTest() {
       return { ok: true, name: b.name, stages: b.stages.length, warnings: b.warnings, complete: b.complete.verdict, listed, removed: r.ok, gone };
     })()`);
   }
-  // the in-game overlay: the game's log as the program reads it, then its window (made, never shown here) following a build
+  // the in-game overlay, a price check: its window (made, never shown here), its page, an item that cannot be priced and its keys
   step('overlay');
   app.once('browser-window-created', (e, w) => w.webContents.on('console-message', (ev) => { if (ev.level === 'error') out.errors.push(`overlay: ${ev.message} (${ev.sourceId}:${ev.lineNumber})`); }));
   out.overlay = await win.webContents.executeJavaScript(`(async () => {
-    const s = await (await fetch('game-state')).json();
     const ob = document.querySelector('#ovBtn'), button = ob ? { shown: getComputedStyle(ob).display !== 'none', label: ob.textContent } : 'missing';
-    localStorage.setItem('poe2pickedBuild', 'lich-1v1f6ykmc14');
     // the hotkeys must be on before the overlay was ever shown (21 Dec 2026: they came only with the first show).
     // false also when another copy of the program already holds them
     const before = await (await fetch('overlay-status')).json();
     const shown = await (await fetch('overlay?act=show', { method: 'POST', body: '' })).json();
-    return { log: !!s.file, char: s.char, cls: s.cls, level: s.level, zone: s.zone, made: shown.made, button, keysBeforeShow: before.keysOn };
+    return { made: shown.made, button, keysBeforeShow: before.keysOn };
   })()`);
-  await new Promise((r) => setTimeout(r, 5000));
+  await new Promise((r) => setTimeout(r, 2500));
   const ow = overlay.window();
-  // (with the stand-in account, POE2_APP_SELFTEST_ACCOUNT: the build it picked by the tree, what it shows missing, app/test/selftest_account.json "expect" says what that must be)
-  out.overlayPage = ow ? await ow.webContents.executeJavaScript(`(async () => {
-    const q = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)];
-    const page = { title: q('#title').textContent, stage: (q('.stage') || {}).textContent, skills: all('.sk').length,
-      icons: all('.sk .gi:not(.none)').length, who: q('#who').innerText.split('\\n')[0],
-      picked: (all('#view .dim').map((e) => e.textContent).find((t) => /^Picked/.test(t)) || ''),
-      passives: (all('#view .line').map((e) => e.textContent).find((t) => /Passives:/.test(t)) || ''),
-      supportsMissing: all('.sup.lack').map((e) => e.textContent.replace(/\\s*\\u2717$/, '').trim()),
-      uniquesMissing: all('#view .line').filter((e) => e.querySelector('.no') && e.querySelector('.uq')).map((e) => e.querySelector('.uq').textContent) };
-    return page;
-  })()`) : 'no window';
+  // (nothing is asked of the trade site: a quest item has no price)
+  const quest = ['Item Class: Quest Items', 'Rarity: Quest', 'A Thing', ...Array.from({ length: 60 }, () => '--------'), 'x'].join('\n');
+  out.overlayPage = ow ? { title: await ow.webContents.executeJavaScript("document.querySelector('#title').textContent"), start: await ow.webContents.executeJavaScript("document.querySelector('#price h4').textContent"),
+    price: await overlay.price(quest), says: await ow.webContents.executeJavaScript("new Promise((r) => setTimeout(() => r(document.querySelector('#price').innerText.includes('A quest item cannot be sold.')), 1500))") } : 'no window';
   // POE2_APP_SELFTEST_SHOT=<a .png file>: a picture of the overlay as it shows
-  if (ow && process.env.POE2_APP_SELFTEST_SHOT) {
-    fs.writeFileSync(process.env.POE2_APP_SELFTEST_SHOT, (await ow.webContents.capturePage()).toPNG());
-  }
-  if (ow && process.env.POE2_APP_SELFTEST_ACCOUNT) {
-    const page = (js) => ow.webContents.executeJavaScript(js);
-    const look = () => page(`({ signIn: !!document.querySelector('#signIn'), retry: !!document.querySelector('#retry'),
-      who: document.querySelector('#who').innerText.split('\\n')[0], warn: [...document.querySelectorAll('#who .warn')].map((e) => e.textContent).join(' | ') })`);
-    // the main page's Account box first, signed in: it must say so
-    // (the panel is always open: it must notice by itself, within its 5-second look)
-    const box = async () => { await new Promise((r) => setTimeout(r, 3000)); return win.webContents.executeJavaScript(`(document.querySelector('#ggOut') || {}).innerText || ''`); };
-    const boxIn = await box();
-    await page(`fetch('poe-account/logout', { method: 'POST', body: '' })`);
-    await new Promise((r) => setTimeout(r, 5000));
-    const out1 = await look();
-    const boxOut = await box();
-    await page(`(document.querySelector('#signIn') || { click() {} }).click()`);
-    await new Promise((r) => setTimeout(r, 6000));
-    const back = await look();
-    const boxBack = await box();
-    out.overlaySignIn = { signedOutShowsButton: out1.signIn, signedOutWarn: out1.warn, signedOutWho: out1.who, afterSignIn: back.who, buttonGone: !back.signIn,
-      boxSignedIn: /Authenticated/.test(boxIn) && !/Link account/.test(boxIn), boxSignedOut: /Link account/.test(boxOut) && !/Authenticated/.test(boxOut),
-      boxBackAfterOverlaySignIn: /Authenticated/.test(boxBack) && !/Link account/.test(boxBack) };
+  if (ow && process.env.POE2_APP_SELFTEST_SHOT) fs.writeFileSync(process.env.POE2_APP_SELFTEST_SHOT, (await ow.webContents.capturePage()).toPNG());
+  // signed in and out (21 Dec 2026): with the stand-in account, the Character panel's own box must say which within its 5-second look
+  if (process.env.POE2_APP_SELFTEST_ACCOUNT) {
+    const box = async () => { await new Promise((r) => setTimeout(r, 7000)); return win.webContents.executeJavaScript(`(document.querySelector('#ggOut') || {}).innerText || ''`); };
+    const go = (w) => win.webContents.executeJavaScript(`fetch('poe-account/${w}', { method: 'POST', body: '' }).then(() => 0)`);
+    const a = await box(); await go('logout'); const b = await box(); await go('login'); const c = await box();
+    const yes = (t) => /Authenticated/.test(t) && !/Link account/.test(t);
+    out.signIn = { in: yes(a), out: /Link account/.test(b) && !/Authenticated/.test(b), back: yes(c) };
   }
   // locked: the page hides its buttons (clicks go to the game); unlocked again; then hidden
   const act = (x) => win.webContents.executeJavaScript(`fetch('overlay?act=${x}', { method: 'POST', body: '' }).then((r) => r.json())`);
@@ -412,14 +388,15 @@ async function selfTest() {
   const at = () => (ow ? ow.webContents.executeJavaScript("(() => { const b = document.querySelector('#body'); return { at: b.scrollTop, long: b.scrollHeight > b.clientHeight, more: document.querySelector('#foot').classList.contains('more') }; })()") : {});
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const l1 = await act('lock'); await wait(1500); const p1 = await looks();
+  if (ow) { ow.setBounds({ ...ow.getBounds(), height: 130 }); await wait(400); }      // (so low that it has to scroll)
   const s0 = await at(); await act('down'); await wait(300); const s1 = await at(); await act('up'); await wait(300); const s2 = await at();
   const l2 = await act('unlock'); await new Promise((r) => setTimeout(r, 1500)); const p2 = await looks();
-  if (ow) ow.webContents.sendInputEvent({ type: 'mouseWheel', x: 200, y: 300, deltaX: 0, deltaY: -240, canScroll: true });
+  if (ow) ow.webContents.sendInputEvent({ type: 'mouseWheel', x: 200, y: 80, deltaX: 0, deltaY: -240, canScroll: true });
   let s3 = s2;   // (the hidden window plays the smooth scroll slowly: up to 8 seconds)
-  for (let k = 0; k < 16 && s3.at < 100; k++) { await wait(500); s3 = await at(); }
+  for (let k = 0; k < 16 && s3.at <= s2.at; k++) { await wait(500); s3 = await at(); }
   for (let k = 0; k < 40; k++) await act('down');
   await wait(400); const s4 = await at();
-  out.overlayScroll = { long: s0.long, moreAtTop: s0.more, lockedDown: s1.at > s0.at, lockedUp: s2.at === s0.at, wheelUnlocked: s3.at >= 100, noMoreAtEnd: s4.more === false, places: [s0.at, s1.at, s2.at, s3.at, s4.at] };
+  out.overlayScroll = { long: s0.long, moreAtTop: s0.more, lockedDown: s1.at > s0.at, lockedUp: s2.at === s0.at, wheelUnlocked: s3.at > s2.at, noMoreAtEnd: s4.more === false, places: [s0.at, s1.at, s2.at, s3.at, s4.at] };
   await act('hide');
   out.overlayLock = { locked: l1.locked, pageLocked: p1, unlocked: !l2.locked, pageUnlocked: p2 === false };
   const text = JSON.stringify(out, null, 1);
@@ -461,9 +438,12 @@ if (!app.requestSingleInstanceLock()) {
     setInterval(toDisk, 10000); powerMonitor.on('suspend', () => { toDisk(); savesCopy.flush(); });
     try { savesCopy.init({ folder: app.getPath('userData'), ipcMain, session: session.defaultSession, fresh: !!process.env.POE2_APP_SELFTEST && !process.env.POE2_APP_SELFTEST_KEEP }); } catch (e) { console.error(e); }
     startEngine();                                   // it takes a second or two: started now, ready by the first Build Stats
+    // (and one empty question right away: the first one reads the game's data and took 3 seconds longer than the next, which fell on the
+    // first Build check; 2 Jan 2027)
+    if (!process.env.POE2_APP_SELFTEST) calc('{}').catch(() => {});
     // (the self-test's own folder has no overlay.json: the overlay stays off there, its requests still answer)
     // (whatever is wrong with it, the main window below is made)
-    try { overlay.init({ BrowserWindow, globalShortcut: process.env.POE2_APP_SELFTEST ? NO_KEYS : globalShortcut, clipboard, screen, log: gameLog.reader(), icon: path.join(__dirname, 'icon.png'), folder: app.getPath('userData') }); } catch (e) { console.error(e); }
+    try { overlay.init({ BrowserWindow, globalShortcut: process.env.POE2_APP_SELFTEST ? NO_KEYS : globalShortcut, clipboard, screen, icon: path.join(__dirname, 'icon.png'), folder: app.getPath('userData') }); } catch (e) { console.error(e); }
     if (process.env.POE2_APP_SELFTEST) selfTest().finally(() => app.quit());
     else {
       // the overlay is a window too: the program ends when its main window closes, overlay or not

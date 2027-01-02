@@ -557,12 +557,17 @@ export function initAdvisor({ S, fitBuildPanel }) {
       const res = { html: '', items: [] };
       step(0.8, 'Taking each support out in turn');
       try {
-        if (!window.SupportWorth) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'support_worth.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
-        const cost = await window.SupportWorth.costly(used);
+        for (const [n, f] of [['SupportWorth', 'support_worth.js'], ['SupportWhy', 'support_why.js']]) if (!window[n]) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.append(s); });
+        const ctx = window.SupportWhy.context(G, src.rows, [...eff.keys()].map((id) => m.nodes.get(id)).filter(Boolean).map((n) => ({ name: n.name, notable: n.kind === 'notable', stats: m.view(n).stats || [] })));
+        const why = (x) => window.SupportWhy.why(x.support, x.skill, ctx), all = (await window.SupportWorth.costly(used, (x) => why(x).length)).sort((a, b) => b.loss - a.loss);
+        // (a tenth of the damage gone for something that is no damage, like a longer stun: still one to look at, with what it gives beside it)
+        for (const x of all) { const w = why(x); x.why = window.SupportWhy.line(w); x.fine = w.length && (w.hits || x.loss < 10); }
+        const cost = all.filter((x) => !x.fine), trade = all.filter((x) => x.fine), pct = (x) => `${x.loss.toFixed(x.loss < 10 ? 1 : 0)}%`;
         if (cost.length) {
-          res.html = `<h4>Supports that cost damage</h4><p>${mark('warn')} Your build deals more damage without ${cost.length > 1 ? 'these' : 'this'}, and ${cost.length > 1 ? 'they give' : 'it gives'} nothing else the calculator can count:</p><ul class="gnList">${cost.sort((a, b) => b.loss - a.loss).slice(0, 12).map((x) => `<li><b>${esc(x.support)}</b> on ${esc(x.skill)} <small>${x.loss.toFixed(x.loss < 10 ? 1 : 0)}% more damage without it</small></li>`).join('')}</ul>`;
+          res.html = `<h4>Supports that cost damage</h4><p>${mark('warn')} Your build deals more damage without ${cost.length > 1 ? 'these' : 'this'}${cost.some((x) => x.why) ? '' : `, and ${cost.length > 1 ? 'they give' : 'it gives'} nothing else the calculator can count`}:</p><ul class="gnList">${cost.slice(0, 12).map((x) => `<li><b>${esc(x.support)}</b> on ${esc(x.skill)} <small>${pct(x)} more damage without it</small>${x.why ? `<br>What it gives: ${esc(x.why)}` : ''}</li>`).join('')}</ul>`;
           res.items.push(['warn', `${cost.length} support${cost.length > 1 ? 's that cost' : ' that costs'} damage`]);
         }
+        if (trade.length) res.html += `<h4>Supports worth their damage</h4><p>${mark('ok')} ${trade.length > 1 ? 'These take' : 'This takes'} damage away on paper and ${trade.length > 1 ? 'give' : 'gives'} something the damage number can't show. Nothing to fix:</p><ul class="gnList ckWhy">${trade.slice(0, 12).map((x) => `<li><b>${esc(x.support)}</b> on ${esc(x.skill)} <small>costs ${pct(x)} damage</small><br>${esc(x.why)}</li>`).join('')}</ul>`;
       } catch { /* an older calculator, or no answer: the rest of the check stands */ }
       return res;
     };
