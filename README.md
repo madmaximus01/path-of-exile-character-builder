@@ -6,7 +6,7 @@ A free desktop app for **Path of Exile 2** (patch 1.0.1, up to Hotfix 9) on Wind
 
 ## Download
 
-1. Open the [latest release](https://github.com/madmaximus01/path-of-exile-character-builder/releases/latest) and, under **Assets**, download **Path-of-Exile-Character-Builder-Windows.zip** (223 MB). The two "Source code" files there are not the app.
+1. Open the [latest release](https://github.com/madmaximus01/path-of-exile-character-builder/releases/latest) and, under **Assets**, download **Path-of-Exile-Character-Builder-Windows.zip** (213 MB). The two "Source code" files there are not the app.
 2. Unzip the whole folder anywhere you like.
 3. Double-click **Path of Exile Character Builder.exe**. Nothing to install.
 
