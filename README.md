@@ -25,7 +25,7 @@ Click a feature to see its picture.
 | [**Search**](#search) | Find a build by class, skill or unique item |
 | [**Build Stats**](#build-stats) | Damage, life, resistances and more for every build, and for every change you make. It works out what Undying Hate and Heroic Tragedy turn your passives into, from the number on your jewel |
 | [**Build check**](#build-check) | Goes over your passives, skills, supports, gear and resistances, and names what to fix. Shows how fast you kill map monsters and bosses, and how many of their hits you survive |
-| [**Compare an item**](#compare-an-item) | Paste an item from the game and see what it would change |
+| [**Compare an item**](#compare-an-item) | In **Build Stats**: paste an item from the game and it says whether to wear it, and what it does to your damage, life and resistances. After a sync it is tried against the gear you wear |
 | [**Import and export**](#import-and-export) | Bring in a build by link or code, and share yours the same way |
 
 ### Passive tree
@@ -38,7 +38,7 @@ Click a feature to see its picture.
 ### Your own character
 | Feature | What you get |
 |---|---|
-| [**Character sync**](#character-sync) | One button syncs your passive tree, jewels, skills and gear, and opens the Build check |
+| [**Character sync**](#character-sync) | In the **Character** panel on the right: one button brings in your passive tree, jewels, skills and gear, and opens the Build check. From then on Build Stats, Compare an item and the Skills list work with your own character |
 | [**Check against the builds**](#check-against-the-builds) | The build closest to yours, how much of it you have, and what to take next |
 
 ### Items, crafting and prices
@@ -119,7 +119,15 @@ The picture has Build check in the middle and the build's numbers on the right.
 ![Build check beside the numbers of the same build](build-check.png)
 
 ### Compare an item
-A pasted belt against the one worn now.
+**Where:** press **Build Stats** in the Character panel on the right and scroll down to **Compare an item**.
+
+1. Sync your character first, or choose a build's gear at the top of Build Stats.
+2. In the game, hold the mouse over an item (yours, a drop or one on the trade site) and press **Ctrl+C**.
+3. Click in the box and press **Ctrl+V**.
+
+It says whether to wear it, what the new item brings, what you lose, and what that does to your damage, life, resistances and attributes. Nothing changes until you press **Wear it**. On a rare item, **Which line to reforge?** shows the line you would miss least.
+
+The picture shows a pasted belt against the one worn now, with the **Build Stats** button lit up in the Character panel on the right.
 
 ![A pasted belt against the one worn now](compare-item.png)
 
@@ -144,7 +152,26 @@ What the passives add up to, and the keywords to light up.
 ![What the passives add up to, and the keywords to light up](totals-keywords.png)
 
 ### Character sync
-A character just synced, with its passives on the tree.
+**Where:** the **Character** panel on the right of the Passive Skills page.
+
+1. Press **Link account** and sign in on the official Path of Exile website. The app never sees your password.
+2. Press **Start**, then choose your league and your character.
+3. Press **Refresh my character**. Press it again whenever something has changed in the game.
+
+| What comes in | Where you find it |
+|---|---|
+| Passive tree with weapon sets, ascendancy, jewels and level | On the tree. **Undo** brings back the tree you had |
+| Skills with their levels and supports | **Skills** |
+| The gear you wear | **Build Stats**, as your own gear |
+| What to fix, and the build closest to yours | **Build check**, which opens by itself |
+
+Want only a part of it? Open **Only a part of it** under the button. Each character can be kept as a save. It only reads: nothing in your game changes.
+
+The Character panel after a sync:
+
+![The Character panel with the league, the character and the Refresh my character button](sync-panel.png)
+
+The same character on the tree:
 
 ![A character just synced, with its passives on the tree](character-sync.png)
 
