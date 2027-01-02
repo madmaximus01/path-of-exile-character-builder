@@ -19,7 +19,7 @@ Click a feature to see its picture.
 ### Builds
 | Feature | What you get |
 |---|---|
-| [**Build library**](#build-library) | Over 400 builds across ten classes, with their passive tree, skills, supports and gear, how they play and why they work. Many start in the first acts and go on to endgame, the others begin later. **Every build has stars** for damage, toughness, popularity, how easy it is to play and what it costs, and you can sort by any of them |
+| [**Build library**](#build-library) | Over 400 builds across ten classes, with their passive tree, skills, supports and gear, how they play and why they work. Many start in the first acts and go on to endgame, the others begin later. **Every build has stars** for damage, toughness, popularity, how easy it is to play and what it costs, and you can sort by any of them. Each card also says **about how many Divine Orbs its unique items cost** |
 | [**Build details**](#build-details) | The whole build written out: how it works and plays, every skill with its supports, every gear slot with its runes, the order to take the ascendancy in, and what to watch out for |
 | [**Skills**](#skills) | The build's skills and supports as in the game. Swap any gem and the numbers follow |
 | [**Search**](#search) | Find a build by class, skill or unique item |
@@ -79,6 +79,8 @@ Click a feature to see its picture.
 
 ### Build library
 Click a build and it opens: a Titan build and how it works. The stars on each build say how it does overall and for damage, toughness, popularity, ease of play and cost. Hold the mouse over one to see why.
+
+Under the stars is **about how many Divine Orbs the build's unique items cost together**, with the day of the prices. Rare items are not counted, as each one has its own price. Cost stars look at the first maps and at the finished build, so a build that starts cheap and ends expensive sits in the middle.
 
 ![Choosing a Titan build and reading how it works](build-library.png)
 
