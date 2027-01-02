@@ -44,7 +44,7 @@ Click a feature to see its picture.
 ### Items, crafting and prices
 | Feature | What you get |
 |---|---|
-| [**Items**](#items) | Over 3,300 items, gems, runes and currencies: what they do, where to find them and which builds use them |
+| [**Items**](#items) | Over 3,300 items, gems, runes and currencies: what they do, where to find them and which builds use them. One button refreshes the currency and unique prices, and any item can be priced live |
 | [**Crafting**](#crafting) | Pick a base and the lines you want: the cheapest way it finds to craft it, with the odds and the cost |
 | [**In-game price check**](#in-game-price-check) | Copy an item in the game, press one key, and see over the game what similar ones are listed for. Untick lines or change their numbers and search again |
 
@@ -181,9 +181,19 @@ How close a character is to the nearest build, and what to take next.
 ![How close a character is to the nearest build, and what to take next](check-against-builds.png)
 
 ### Items
-An item with its price and where to find it.
+**Where:** the **Items** tab at the top.
 
-![An item with its price and where to find it](item.png)
+Search for a name or a word, or pick a kind on the left. Click an item and you see what it does, what it costs, where to find it, how it works and which builds use it.
+
+![The Items page: kinds on the left, the list, and the chosen item with its price](items-page.png)
+
+**Refresh currency and unique prices:** the button at the top left. It takes about a minute, and the date above it says how old the prices are.
+
+![The button that refreshes the currency and unique prices](prices-refresh.png)
+
+**Price one item, live:** open the item, press **Item price** and choose a league. You get the cheapest ones listed right now, with their stats.
+
+![Item price on a Headhunter: the leagues to choose from and the cheapest ones listed](item-price.png)
 
 ### Crafting
 The lines you want, and the cheapest way to get them.
@@ -201,9 +211,11 @@ Choose what shows on the ground.
 ![Choose what shows on the ground](loot-filter.png)
 
 ### Endgame Maps
-How Abyss works.
+**Where:** the **Endgame Maps** tab at the top.
 
-![How Abyss works](endgame-maps.png)
+Eighteen pages that explain the endgame: running a map, tablets, Atlas points, every map mechanic, the Citadels, the big bosses and their keys, and the ascendancy trials. The mechanics are told step by step, with what you get from them and which mistakes to avoid. The search finds any word on all the pages.
+
+![A page of the Endgame Maps tab](endgame-maps.png)
 
 ### Current Season
 The faction war and its castles.
