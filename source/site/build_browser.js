@@ -93,6 +93,16 @@ export function initBuildBox(ctx, box) {
       + STARS.map(([k, label, what]) => `<span class="bbOne" title="${esc(tip(k, label, what))}">${label} ${s[k] == null ? '<em>?</em>' : starRow(starN(s, k))}</span>`).join('') + '</span>';
   }
 
+  const about = (v) => (v < 1 ? 'under 1 div' : `about ${(v < 10 ? Math.round(v) : Number(v.toPrecision(2))).toLocaleString('en')} div`);
+  const dayOf = (at, year) => new Date(at + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: year ? 'long' : 'short', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+  function costOf(b) {
+    const c = (b.stars || {}).cost;
+    if (!c) return '';
+    if (!c.n) return '<span class="bbCost" title="Its last step has no unique items. Rare items are not counted: each one has its own price.">Uniques: <b>none to buy</b></span>';
+    const least = (v) => (c.least ? about(v).replace('about', 'at least').replace('under 1 div', 'not known') : about(v));
+    return `<span class="bbCost" title="${esc(`What the ${c.n === 1 ? 'one unique item of its last step costs, at its cheapest listing' : `${c.n} unique items of its last step cost together, at the cheapest listing of each`}, ${dayOf(c.at, true)}.${c.least ? ' One or more of them had no price, so it is more.' : ''} At its first maps: ${about(c.first)}. Rare items are not in it. Prices change every day.`)}">Uniques cost <b>${least(c.div)}</b> <i>(${dayOf(c.at)})</i></span>`;
+  }
+
   // the eight classes, then the chosen class's ascendancies (with "none": the class with no ascendancy)
   function drawPortraits() {
     const c = cls(), a = asc();
@@ -155,7 +165,7 @@ export function initBuildBox(ctx, box) {
         const art = hoverArt(b.main);
         return `<div class="bbCard${b.slug === cur ? ' cur' : ''}" role="button" tabindex="0" data-slug="${esc(b.slug)}" title="${esc((!b.plain && b.guideName) || b.name)}${b.slug === cur ? ': click to close or open its details' : ''}">${art ? `<img class="bbArt" src="${art}" alt="" loading="lazy">` : ''}
           ${gemIcon(b.main, 40)}<span class="bbText"><span class="bbName">${esc(b.name)}</span>
-          <span class="bbMeta">${kindTag(b)}${esc(b.style || '')}${B.hits || !a ? ' &middot; ' + esc(b.ascendancy) : ''} &middot; ${(b.stages || []).length} stage${(b.stages || []).length === 1 ? '' : 's'}${rank(b) === 1 ? ` &middot; uses ${esc(B.hits.get(b.slug).uses)}` : ''}${b.slug === cur ? ' &middot; <b>picked</b>' : ''}</span></span>${starsOf(b)}
+          <span class="bbMeta">${kindTag(b)}${esc(b.style || '')}${B.hits || !a ? ' &middot; ' + esc(b.ascendancy) : ''} &middot; ${(b.stages || []).length} stage${(b.stages || []).length === 1 ? '' : 's'}${rank(b) === 1 ? ` &middot; uses ${esc(B.hits.get(b.slug).uses)}` : ''}${b.slug === cur ? ' &middot; <b>picked</b>' : ''}</span></span>${starsOf(b)}${costOf(b)}
           <span class="bbBlurb">${esc(b.blurb || (b.main ? `Built around ${b.main}.` : ''))}${b.blurb ? '' : ' <i>Imported.</i>'}</span></div>`;
       }).join('') : '<div class="bbEmpty">No build here yet. Try another ascendancy, style or search.</div>');
     // the card or button the keyboard stands on is drawn anew: it stays there (27 Dec 2026: after Enter, Tab began at the top of the page again)

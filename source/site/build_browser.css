@@ -43,6 +43,7 @@
 #buildBox .bbOne { display: flex; justify-content: space-between; align-items: center; gap: 4px; white-space: nowrap; }
 #buildBox .bbOne em { font-style: normal; color: var(--dim); }
 #buildBox .bbStars { font: normal 1em/1 "Segoe UI Symbol", "DejaVu Sans", sans-serif; background: linear-gradient(90deg, #f0c454 calc(var(--n) * 20%), #4a4030 calc(var(--n) * 20%)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#buildBox .bbCost { position: relative; flex: 1 1 100%; font-size: 12px; color: var(--dim); } #buildBox .bbCost b { color: var(--gold); font-weight: normal; } #buildBox .bbCost i { font-style: normal; opacity: .75; }
 #buildBox .bbStars::before { content: "\2605\2605\2605\2605\2605"; }
 #buildBox .bbKind { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 3px; font-size: 10.5px; line-height: 15px; letter-spacing: .02em; vertical-align: 1px; }
 #buildBox .bbKind.full { border: 1px solid #4f7a43; color: #b8e6a6; background: #16200f; }
