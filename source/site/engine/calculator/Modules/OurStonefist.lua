@@ -94,11 +94,11 @@ function ourFistsOfStone(item)
 				local best, bestOff, at, share
 				for _, t in ipairs(index()) do
 					if #t.from == size then
-						local where, rolled = {}, {}
+						local where, rolled, found = {}, {}, 0
 						for i, k in ipairs(t.key) do
-							for j, l in ipairs(lines) do if free[j] and not rolled[i] and where[1] ~= j and bare(l) == k then where[i], rolled[i] = j, l end end
+							for j, l in ipairs(lines) do if free[j] and not rolled[i] and where[1] ~= j and bare(l) == k then where[i], rolled[i], found = j, l, found + 1 end end
 						end
-						if #rolled == size then
+						if found == size then      -- (#rolled said 2 with only the second line there, 2 Jan 2027)
 							local s, off = fits(t, rolled)
 							-- (two lines count as one modifier only where both are inside that one's ranges)
 							if s and (size == 1 or off == 0) and (not best or off < bestOff) then best, bestOff, at, share = t, off, where, s end

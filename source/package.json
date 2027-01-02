@@ -1,7 +1,7 @@
 {
   "name": "poe2-skill-tree",
   "productName": "Path of Exile Character Builder",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Path of Exile 2 skill tree & builder: the passive tree, builds, Build Stats (the calculator's engine), items, maps, loot filters and price checks, as one program.",
   "main": "main.js",
   "private": true,

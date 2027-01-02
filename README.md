@@ -6,7 +6,7 @@ A free desktop app for **Path of Exile 2** (patch 1.0.1, up to Hotfix 9) on Wind
 
 ## Download
 
-1. Open the [latest release](https://github.com/madmaximus01/path-of-exile-character-builder/releases/latest) and, under **Assets**, download **Path-of-Exile-Character-Builder-Windows.zip** (212 MB). The two "Source code" files there are not the app.
+1. Open the [latest release](https://github.com/madmaximus01/path-of-exile-character-builder/releases/latest) and, under **Assets**, download **Path-of-Exile-Character-Builder-Windows.zip** (223 MB). The two "Source code" files there are not the app.
 2. Unzip the whole folder anywhere you like.
 3. Double-click **Path of Exile Character Builder.exe**. Nothing to install.
 
@@ -19,11 +19,11 @@ Click a feature to see its picture.
 ### Builds
 | Feature | What you get |
 |---|---|
-| [**Build library**](#build-library) | Over 400 builds across ten classes, with their passive tree, skills, supports and gear, how they play and why they work. Many start in the first acts and go on to endgame, the others begin later |
-| [**Build details**](#build-details) | The whole build written out: how it works and plays, every skill with its supports, every gear slot with its runes, and the order to take the ascendancy in |
+| [**Build library**](#build-library) | Over 400 builds across ten classes, with their passive tree, skills, supports and gear, how they play and why they work. Many start in the first acts and go on to endgame, the others begin later. **Every build has stars** for damage, toughness, popularity, how easy it is to play and what it costs, and you can sort by any of them |
+| [**Build details**](#build-details) | The whole build written out: how it works and plays, every skill with its supports, every gear slot with its runes, the order to take the ascendancy in, and what to watch out for |
 | [**Skills**](#skills) | The build's skills and supports as in the game. Swap any gem and the numbers follow |
 | [**Search**](#search) | Find a build by class, skill or unique item |
-| [**Build Stats**](#build-stats) | Damage, life, resistances and more for every build, and for every change you make |
+| [**Build Stats**](#build-stats) | Damage, life, resistances and more for every build, and for every change you make. It works out what Undying Hate and Heroic Tragedy turn your passives into, from the number on your jewel |
 | [**Build check**](#build-check) | Goes over your passives, skills, supports, gear and resistances, and names what to fix. Shows how fast you kill map monsters and bosses, and how many of their hits you survive |
 | [**Compare an item**](#compare-an-item) | Paste an item from the game and see what it would change |
 | [**Import and export**](#import-and-export) | Bring in a build by link or code, and share yours the same way |
@@ -32,7 +32,7 @@ Click a feature to see its picture.
 | Feature | What you get |
 |---|---|
 | [**The whole tree**](#the-whole-tree) | Every class and ascendancy, weapon sets and jewel sockets, with search, undo and saves |
-| [**Make me a tree**](#make-me-a-tree) | Plans a tree for the skills and defences you pick |
+| [**Make me a tree**](#make-me-a-tree) | Plans a tree for the skills and defences you pick. It tries thousands of trees on your own skills and gear, and shows what you gain in damage and health |
 | [**Totals and keywords**](#totals-and-keywords) | Everything your passives add up to. Pick a keyword, like Life or Slam, and every passive about it lights up |
 
 ### Your own character
@@ -76,7 +76,7 @@ Keep the app open while you play, and set the game to **Windowed Fullscreen**, o
 ## See each feature
 
 ### Build library
-Click a build and it opens: a Titan build and how it works.
+Click a build and it opens: a Titan build and how it works. The stars on each build say how it does overall and for damage, toughness, popularity, ease of play and cost. Hold the mouse over one to see why.
 
 ![Choosing a Titan build and reading how it works](build-library.png)
 
@@ -87,6 +87,7 @@ Every build is written out in full, stage by stage:
 - **Skills**: every skill gem with its support gems
 - **Gear**: what goes in every slot, with its runes, flasks and charms. Hover an item to see it, or open its page
 - **Ascendancy order**: which one to take first
+- **Watch out for**: what you need before you swap, and what does not work together
 
 ![The skills with their supports, and the gear with its runes](build-details.png)
 

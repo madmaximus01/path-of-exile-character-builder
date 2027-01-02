@@ -458,13 +458,13 @@ if part == "rules" then
 	-- (one of four, each as likely as the others; a Projectile that cannot collide with a target does not hit it)
 	line("Projectiles do one of the following at random: Fork an additional time Chain an additional time Chain from Terrain an additional time Cannot collide with targets", {
 		mod("ForkChance", "BASE", 25, nil, ModFlag.Projectile), mod("ChainChance", "BASE", 25, nil, ModFlag.Projectile), mod("TerrainChainChance", "BASE", 25, nil, ModFlag.Projectile), mod("DPS", "MORE", -25, nil, ModFlag.Projectile) })
-	-- Which Notable the jewel's number turns another into is in none of the game's data; the game shows it to who owns the jewel, so it is asked.
+	-- Which Notable the jewel turns another into goes by its number (timeless.lua, 2 Jan 2027). A guide that only names the jewel gives no number: then it is asked.
 	-- ourTurned: the Notables around the jewel that are taken, in order: { id, name, kind }
 	ourTurned = {}
 	local function turn(env, modDB)
 		ourTurned = {}
 		local ids, into = {}, {}
-		for id, n in pairs(env.allocNodes or {}) do if n.type == "Notable" and n.conqueredBy then ids[#ids + 1] = id end end
+		for id, n in pairs(env.allocNodes or {}) do if n.type == "Notable" and n.conqueredBy and not ourJewelNumber(env.spec, n.conqueredBy, n.conqueredSocket) then ids[#ids + 1] = id end end
 		if #ids == 0 then return end
 		table.sort(ids)
 		for i, id in ipairs(ids) do

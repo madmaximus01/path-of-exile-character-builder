@@ -134,6 +134,7 @@ tags["per enemy killed recently, up to (%d+)%%"] = function(num) return { tag = 
 tags["per enemy you've pinned recently, up to (%d+)%%"] = function(num) return { tag = { type = "Multiplier", var = "EnemyPinnedRecently", limit = num, limitTotal = true } } end
 tags["for each enemy you've pinned recently, up to (%d+)%%"] = function(num) return { tag = { type = "Multiplier", var = "EnemyPinnedRecently", limit = num, limitTotal = true } } end
 tags["per enemy you've frozen recently, up to (%d+)%%"] = function(num) return { tag = { type = "Multiplier", var = "EnemyFrozenRecently", limit = num, limitTotal = true } } end
+tags["per enemy you've frozen in the [lp]ast 8 seconds, up to (%d+)%%"] = tags["per enemy you've frozen recently, up to (%d+)%%"]      -- (the calculator's own words for it ask another number of their own, 1 Jan 2027: one setting for both)
 tags["per enemy you've ignited recently, up to (%d+)%%"] = function(num) return { tag = { type = "Multiplier", var = "EnemyIgnitedRecently", limit = num, limitTotal = true } } end
 tags["per blinded enemy in your presence"] = { tag = { type = "Multiplier", var = "BlindedEnemyInPresence" } }
 tags["per impale on target"] = { tag = { type = "Multiplier", var = "ImpaleStacks", actor = "enemy" } }
@@ -209,6 +210,7 @@ special["^remnants can be collected from (%d+)%% further away$"] = function(num)
 special["^traps have (%d+)%% surpassing chance to rearm$"] = function(num) return { mod("TrapRearmChance", "BASE", num) } end
 special["^(%d+)%% surpassing chance to create an additional fissure$"] = function(num) return { mod(none("ExtraFissureChance"), "BASE", num) } end
 special["^(%d+)%% surpassing chance for fissures to branch an additional time$"] = function(num) return { mod(none("FissureBranchChance"), "BASE", num) } end
+special["^extract an additional impale on hit$"] = { mod("ExtraImpaleExtractChance", "BASE", 100) }      -- (Maligaro's Perfection, a limb: new in the game's list of 1 Jan 2027)
 special["^(%d+)%% surpassing chance to extract an additional impale$"] = function(num) return { mod("ExtraImpaleExtractChance", "BASE", num) } end
 special["^(%d+)%% surpassing chance to gain a puppet master stack whenever you use a command skill$"] = function(num) return { mod("PuppetMasterStackChance", "BASE", num) } end      -- (what the stacks do: config.lua, 27 Dec 2026)
 special["^shades have (%d+)%% increased maximum life$"] = function(num) return { mod(none("ShadeLife"), "INC", num) } end
@@ -1008,6 +1010,10 @@ local function ours(p, f)
 	O.misread[#O.misread + 1] = p
 	if f then special[p] = f end
 end
+-- lines the calculator reads itself since 1 Jan 2027 (#2770, #3151, #3196) where ours says more: an Attack is Ambushing in one use and not all the time you
+-- are in Stealth (one setting for all of them, config.lua), Satiated has its number asked, and a Skill that cannot use a Frenzy Charge gains nothing
+for _, p in ipairs({ "with ambushing skills$", "per enemy you've frozen in the past 8 seconds, up to %d+%%$", "^ambushing hits with this weapon inflict bleeding$", "^gain %d+ satiated each second while standing on blood ground$", "^you have onslaught while at maximum satiated$",
+	"^skills that have consumed a frenzy charge gain %d+%% of damage as extra %a+ damage$", "^%d+%% increased chaos damage over time per %d+%% capped chaos resistance$" }) do ours(p) end
 -- a Mark's effect is its Curse effect (the calculator's own table: mark_effect_+% is CurseEffect); the calculator took "effect" for a flask's
 ours("^(%d+)%% increased effect of your mark skills$", function(num) return { mod("CurseEffect", "INC", num, { type = "SkillType", skillType = SkillType.Mark }), mod("MarkEffect", "INC", num, { type = "SkillType", skillType = SkillType.Mark }) } end)
 ours("^(%d+)%% reduced effect of your mark skills$", function(num) return { mod("CurseEffect", "INC", -num, { type = "SkillType", skillType = SkillType.Mark }), mod("MarkEffect", "INC", -num, { type = "SkillType", skillType = SkillType.Mark }) } end)
@@ -1128,12 +1134,13 @@ function readLine(parseMod, line)
 	local p = O.first(low)
 	if p then      -- (ours at once: the calculator's longer pattern would win again)
 		local caps = { low:match(p) }
-		if caps[1] then
-			local f = special[p]
+		local f = special[p]
+		if caps[1] and f then
 			return type(f) == "function" and f(tonumber(caps[1]), unpack(caps)) or copyTable(f)
 		end
 	end
-	local list, extra = engTry(parseMod, line)
+	local list, extra
+	if not p then list, extra = engTry(parseMod, line) end      -- (one marked as ours with no rule of its own is read with our words laid over the calculator's: below)
 	if list and not extra then
 		return list, extra
 	end

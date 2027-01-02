@@ -1227,15 +1227,16 @@ local function unreadLines(b, env)
     end
     sentences(n.dn, lines)
   end
-  -- (every Notable around such a jewel is another one in the game, by the jewel's number: AlternateTreeVersions. Which number gives which is in no data)
+  -- (every Notable around such a jewel is another one in the game, by the jewel's number: rolled when the number is given, tools/eng_words/timeless.lua)
   local turned = {}
   for _, id in ipairs(ids) do
     local n = env.allocNodes[id]
     local who = n.type == "Notable" and n.conqueredBy and (n.conqueredBy.conqueror.type == "abyss" and "Undying Hate" or "Heroic Tragedy")
     for _, x in ipairs(ourTurned or {}) do if x.id == id and x.into then who = nil end end      -- (its new one is chosen in the settings, and counted)
+    if who and ourJewelNumber(env.spec, n.conqueredBy, n.conqueredSocket) then who = nil end
     if who then turned[who] = (turned[who] and turned[who] .. ", " or "") .. n.dn end
   end
-  for who, names in pairs(turned) do add(who, "In the game these Notables have become others, and the jewel's number decides which. Until you choose in the settings what each has become, they are counted as they were: " .. names) end
+  for who, names in pairs(turned) do add(who, "In the game these Notables have become others, and the jewel's number decides which. This one's number is not given: put your own jewel in, or choose in the settings what each has become. Until then they are counted as they were: " .. names) end
   -- what a gem of the shown skill says of damage, that neither the calculator nor our own words count (Living Lightning's, Echoing Cry's echoes)
   local main = env and env.player and env.player.mainSkill
   local effects = {}

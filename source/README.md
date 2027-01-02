@@ -1,6 +1,6 @@
 # Source code
 
-The code of Path of Exile Character Builder 1.2.0, the same files the download runs.
+The code of Path of Exile Character Builder 1.2.1, the same files the download runs.
 
 | Folder | What is in it |
 |---|---|

@@ -80,15 +80,17 @@ export function initBuildBox(ctx, box) {
     : '<span class="bbKind end" title="The guide starts at the endgame maps: it has no levelling stages, only its endgame trees">Endgame only</span>');
 
   const STARS = [['damage', 'Damage', 'what it deals to a boss on its last step, judged from its numbers and how it plays'], ['toughness', 'Tough', 'how hard it is to kill on its last step, judged from its numbers and how it plays'],
-    ['popularity', 'Popular', 'how many players follow it and play its main skill'], ['play', 'Easy', 'how easy it is to play'], ['gear', 'Cheap', 'what its unique items cost, at the first maps and at the last step']];
+    ['popularity', 'Popular', 'how many players follow it and play its main skill'], ['play', 'Easy', 'how easy it is to play'], ['gear', 'Cost', 'what its unique items cost, at the first maps and at the last step. 5 is the most expensive, 1 the cheapest. Rare items are not in it']];
+  // ("cheap should be re-written to cost. 5 stars being high and 1star being low", 2 Jan 2027: the file keeps how cheap, which the overall stars count; the card turns it round)
+  const starN = (s, k) => (k === 'gear' && s[k] != null ? 6 - s[k] : s[k]);
   const starRow = (n) => `<i class="bbStars" style="--n:${n}" aria-hidden="true"></i>`;
   function starsOf(b) {
     const s = b.stars;
     if (!s) return '';
-    const tip = (k, label, what) => (s[k] == null ? `${label}: no stars, ${s.unrated || 'it cannot be measured'}` : `${label}: ${s[k]} of 5, ${what}`)
+    const tip = (k, label, what) => (s[k] == null ? `${label}: no stars, ${s.unrated || 'it cannot be measured'}` : `${label}: ${starN(s, k)} of 5, ${what}`)
       + (k === 'play' && s.presses != null ? ` (${s.presses} skill${s.presses === 1 ? '' : 's'} to press)` : '');
-    return `<span class="bbRate"><span class="bbOne bbAll" title="All together: ${s.all} of 5 among all the builds here. Damage and toughness count most, then how popular it is, then how easy and how cheap.">Overall ${starRow(s.all)}</span>`
-      + STARS.map(([k, label, what]) => `<span class="bbOne" title="${esc(tip(k, label, what))}">${label} ${s[k] == null ? '<em>?</em>' : starRow(s[k])}</span>`).join('') + '</span>';
+    return `<span class="bbRate"><span class="bbOne bbAll" title="All together: ${s.all} of 5 among all the builds here. Damage and toughness count most, then how popular it is, then how easy it is and how little it costs.">Overall ${starRow(s.all)}</span>`
+      + STARS.map(([k, label, what]) => `<span class="bbOne" title="${esc(tip(k, label, what))}">${label} ${s[k] == null ? '<em>?</em>' : starRow(starN(s, k))}</span>`).join('') + '</span>';
   }
 
   // the eight classes, then the chosen class's ascendancies (with "none": the class with no ascendancy)
@@ -135,7 +137,7 @@ export function initBuildBox(ctx, box) {
       + tagsHere.map((t) => `<button class="bbChip tag${B.tags.has(t) ? ' on' : ''}" data-tag="${esc(t)}" title="${esc(tagTip(t))}: ${count.get(t)} build${count.get(t) === 1 ? '' : 's'}">${esc(t)}</button>`).join('') + '</div>';
     // in what order (31 Dec 2026, with the stars): by style and name as always, or the best of one star first
     if (pool.some((b) => b.stars)) $('.bbChips', box).innerHTML += `<div class="bbTagRow"><span class="bbTagLab" title="Which builds come first in the list">Best first</span>`
-      + [['all', 'Overall'], ...STARS].map(([k, label]) => `<button class="bbChip tag${B.sort === k ? ' on' : ''}" data-sort="${k}" title="${B.sort === k ? 'Back to the order by style and name' : `The builds with the most ${label} stars first`}">${label}</button>`).join('') + '</div>';
+      + [['all', 'Overall'], ...STARS].map(([k, label]) => `<button class="bbChip tag${B.sort === k ? ' on' : ''}" data-sort="${k}" title="${B.sort === k ? 'Back to the order by style and name' : k === 'gear' ? 'The cheapest builds first' : `The builds with the most ${label} stars first`}">${label}</button>`).join('') + '</div>';
     let list = pool;
     for (const t of B.tags) list = list.filter((b) => (b.tags || []).includes(t));
     if (B.style) list = list.filter((b) => b.style === B.style);

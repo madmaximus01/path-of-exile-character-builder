@@ -340,6 +340,8 @@ do
 			end
 		end
 	end
+	-- the calculator's own switches (1 Jan 2027) for two lines our words read with ours (rules.lua, "ours first"): they would move nothing
+	for i, v in ipairs(configSettings) do if v.var == "multiplierSatiated" or v.var == "multiplierEnemyFrozenPast8s" then gone[#gone + 1] = i end end
 	table.sort(gone, function(a, b) return a > b end)
 	for _, i in ipairs(gone) do table.remove(configSettings, i) end
 end
